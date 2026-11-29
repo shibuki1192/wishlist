@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="買いたいもの">
+<meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>買いたいものリスト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 実用的で軽快。買い物メモを整理する道具。
+   IDEA: 値札とレシート。合計は黄色い値札、優先度別小計はレシートの明細。
+   PICTURE: リストそのもの。上部に値札型の合計と優先度別の帯グラフ。
+   COLOUR/TYPE: 白地＋墨、値札イエロー#ffd43b、優先度4色。Zen Kaku Gothic New＋数字はOutfit。
+   LAYOUT: 合計の帯 → ツールバー → 行リスト。600px以下は行をカード化。 */
+:root{color-scheme:light dark;--bg:light-dark(#fafaf8,#121316);--panel:light-dark(#fff,#1b1d22);--ink:light-dark(#17181c,#ecedf0);--mute:light-dark(#6b6e76,#9a9da6);--line:light-dark(#e6e5e1,#2b2e35);--tag:#ffd43b;--tagInk:#1a1600;
+--p1:#e5484d;--p2:#f08c00;--p3:#2f7de1;--p4:#8b8f98}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:Outfit,"Zen Kaku Gothic New",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px,env(safe-area-inset-right)) 0 max(4vw,14px,env(safe-area-inset-left))}
+.sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:20}
+header{padding:calc(env(safe-area-inset-top) + 20px) 0 18px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 18px;font-weight:900;text-wrap:balance}
+.top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:stretch}
+.tag{position:relative;background:var(--tag);color:var(--tagInk);border-radius:10px 18px 18px 10px;padding:18px 22px 18px 38px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.tag::before{content:"";position:absolute;left:14px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.tag small{display:block;font-size:14px;font-weight:700;opacity:.75}
+.tag .big{font-size:clamp(34px,6vw,48px);font-weight:700;line-height:1.05;display:block;margin:4px 0}
+.tag .cnt{font-size:14px;font-weight:500}
+.rcpt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.rrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0}
+.rrow+.rrow{border-top:1px dashed var(--line)}
+.bar{height:10px;border-radius:5px;background:light-dark(#efeeea,#262930);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
+.rrow .num{text-align:right;font-weight:700}
+.rrow .n{color:var(--mute);font-size:13px;font-weight:400;margin-left:6px}
+.pl{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0;position:sticky;top:env(safe-area-inset-top);background:var(--bg);z-index:5}
+button,select,input{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;font-size:15px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.ib:focus-visible{outline:3px solid var(--p3);outline-offset:2px}
+.tools select,.tools input{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0 12px;font-size:16px}
+.tools input{flex:1 1 180px}
+.tools label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);white-space:nowrap;min-height:44px}.tools label input{width:22px;height:22px;min-height:0;flex:none;padding:0;accent-color:var(--ink)}
+.hint{font-size:13px;color:var(--mute);margin:-4px 0 8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hint button{min-height:34px;padding:0 12px;font-size:13px}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:40px}
+.row{display:grid;grid-template-columns:36px 104px minmax(0,1fr) minmax(0,1.1fr) minmax(0,2fr) 110px 128px;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);background:var(--panel)}
+.row.head{border-top:0;font-size:13px;color:var(--mute);font-weight:700;padding-block:10px}
+.row.head .r{text-align:right}
+.row .price{text-align:right;font-weight:700;font-size:17px}
+.row .nm{font-weight:700}
+.row .sub{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.drag{opacity:.4}
+.row.ghost{position:fixed;z-index:50;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.25);border-radius:10px;opacity:.95}
+.grip{width:36px;height:44px;display:grid;place-items:center;cursor:grab;color:var(--mute);touch-action:none;border:0;background:none;border-radius:8px}
+.grip[disabled]{opacity:.25;cursor:default}
+.chip{position:relative;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;font-size:14px;font-weight:700;color:#fff;white-space:nowrap}
+.chip select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;font-size:16px}
+.chip::after{content:"▾";font-size:11px;opacity:.8}
+.acts{display:flex;gap:4px;justify-content:flex-end}
+.ib{width:36px;height:40px;border-radius:8px;border:1px solid var(--line);background:none;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.ib svg{width:18px;height:18px}
+.ib[disabled]{opacity:.3;cursor:default}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+.ghead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-weight:700;font-size:14px;background:light-dark(#f4f3ef,#202329)}
+.foot{display:flex;justify-content:space-between;padding:12px 14px;border-top:2px solid var(--ink);font-weight:700}
+.status{font-size:13px;color:var(--mute);margin-left:auto}
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:12px}
+.mask.on{display:flex}
+@media(min-width:601px){.mask{align-items:center}}
+.dlg{background:var(--panel);border-radius:16px;width:min(520px,100%);padding:20px;max-height:92vh;overflow:auto}
+.dlg h2{margin:0 0 14px;font-size:20px}
+.f{display:grid;gap:4px;margin-bottom:12px}
+.f span{font-size:14px;font-weight:700}
+.f input{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 12px;font-size:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:none;cursor:pointer;font-weight:700;font-size:14px}
+.seg button.on{color:#fff}
+.note{font-size:14px;color:var(--mute);margin:0 0 12px}.note.err{color:var(--p1)}
+.ibtn{width:44px;padding:0}
+.dacts{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:transform .25s,visibility .25s;visibility:hidden;z-index:70;max-width:calc(100% - 24px)}
+.toast.on{transform:translateX(-50%);visibility:visible}
+.toast button{background:var(--tag);color:var(--tagInk);border:0;border-radius:8px;min-height:36px;padding:0 12px;font-weight:700;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+body.ro #add,body.ro .acts,body.ro .grip,body.ro #apply,body.ro .chip::after{display:none}body.ro .chip select{pointer-events:none}body.ro .row{grid-template-columns:104px minmax(0,1fr) minmax(0,1.1fr) minmax(0,2fr) 110px}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+ .row.head{display:none}
+ .row{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"g p price" "g nm nm" "g sub sub" "g a a";row-gap:4px;padding:12px 10px}
+ body.ro .row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"p price" "nm nm" "sub sub";row-gap:4px;padding:12px 10px}
+ .row>.grip{grid-area:g;align-self:start}.row>.pc{grid-area:p}.row>.price{grid-area:price}
+ .row>.nm{grid-area:nm;font-size:17px}.row>.cm{grid-area:sub;white-space:normal}
+ .row>.c,.row>.m{display:none}.row>.acts{grid-area:a;justify-content:flex-start}
+}
+@media(min-width:701px){.row>.cm{display:none}}
+</style>
+</head>
+<body>
+<div class="sbar"></div>
+<div class="wrap">
+<header>
+ <h1>買いたいものリスト</h1>
+ <div class="top">
+  <div class="tag"><small>全体の合計金額</small><span class="big num" id="total">¥0</span><span class="cnt" id="count">0件</span></div>
+  <div class="rcpt" id="rcpt" aria-label="優先度ごとの金額"></div>
+ </div>
+</header>
+<div class="tools">
+ <button class="btn pri" id="add">＋ 追加</button>
+ <button class="btn ibtn" id="sync" aria-label="スプレッドシートと同期">↻</button>
+ <button class="btn ibtn" id="setup" aria-label="接続設定">⚙</button>
+ <select id="sort" aria-label="並び順">
+  <option value="manual">並び順：手動</option>
+  <option value="pr">優先度順</option>
+  <option value="priceD">金額が高い順</option>
+  <option value="priceA">金額が安い順</option>
+  <option value="cat">カテゴリ順</option>
+  <option value="maker">メーカー順</option>
+  <option value="name">品名順</option>
+ </select>
+ <select id="fcat" aria-label="カテゴリで絞り込み"></select>
+ <input id="q" type="search" placeholder="品名・メーカーで検索" aria-label="検索">
+ <label><input type="checkbox" id="grp"> 優先度でまとめる</label>
+</div>
+<div class="hint" id="hint"></div>
+<div class="list" id="list"></div>
+</div>
+
+<div class="mask" id="mask"><form class="dlg" id="form">
+ <h2 id="ftitle">追加</h2>
+ <div class="f"><span>優先度</span><div class="seg" id="seg"></div></div>
+ <div class="two">
+  <label class="f"><span>カテゴリ</span><input id="i_cat" list="dl_cat" autocomplete="off"></label>
+  <label class="f"><span>メーカー</span><input id="i_maker" list="dl_maker" autocomplete="off"></label>
+ </div>
+ <label class="f"><span>品名</span><input id="i_name" required autocomplete="off"></label>
+ <label class="f"><span>金額（円）</span><input id="i_price" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+ <datalist id="dl_cat"></datalist><datalist id="dl_maker"></datalist>
+ <div class="dacts"><button type="button" class="btn" id="cancel">キャンセル</button><button class="btn pri" type="submit">保存</button></div>
+</form></div>
+<div class="mask" id="smask"><form class="dlg" id="sform">
+ <h2>スプレッドシートと接続</h2>
+ <p class="note">Apps Scriptで発行した「ウェブアプリのURL」と、setupTokenを実行したときに表示された合言葉を入れてください。</p>
+ <label class="f"><span>ウェブアプリのURL</span><input id="s_url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+ <label class="f"><span>合言葉</span><input id="s_tok" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+ <p class="note" id="s_msg"></p>
+ <div class="dacts"><button type="button" class="btn" id="s_cancel">閉じる</button><button class="btn pri" type="submit" id="s_ok">接続する</button></div>
+</form></div>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="undo">元に戻す</button></div>
+
+<script>
+{
+const PR=[{k:1,l:"最優先",c:"var(--p1)"},{k:2,l:"高",c:"var(--p2)"},{k:3,l:"中",c:"var(--p3)"},{k:4,l:"低",c:"var(--p4)"}];
+const prOf=k=>PR.find(p=>p.k===k)||PR[2];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yen=n=>"¥"+Math.round(n||0).toLocaleString("ja-JP");
+const ICON={up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 15l6-6 6 6"/></svg>',dn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>',ed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',grip:'<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3" r="1.5"/><circle cx="11" cy="3" r="1.5"/><circle cx="5" cy="8" r="1.5"/><circle cx="11" cy="8" r="1.5"/><circle cx="5" cy="13" r="1.5"/><circle cx="11" cy="13" r="1.5"/></svg>'};
+
+let items=[];let ui={sort:"manual",cat:"",q:"",grp:false};
+try{Object.assign(ui,JSON.parse(localStorage.getItem("wl_ui")||"{}"))}catch(e){}
+const saveUI=()=>{try{localStorage.setItem("wl_ui",JSON.stringify(ui))}catch(e){}};
+const clean=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==="object").map(x=>({id:String(x.id||Math.random().toString(36).slice(2)),pr:[1,2,3,4].includes(+x.pr)?+x.pr:3,cat:String(x.cat??""),maker:String(x.maker??""),name:String(x.name??""),price:Math.max(0,+x.price||0)}));
+
+/* ---- storage: Googleスプレッドシート ---- */
+let cfg={url:"",token:""};try{Object.assign(cfg,JSON.parse(localStorage.getItem("wl_cfg")||"{}"))}catch(e){}
+let ro=false,dirty=false,saving=false,again=false,timer=null;
+const status=t=>{const s=$("status");if(s)s.textContent=t};let stText="";
+const cache=()=>{try{localStorage.setItem("wl_items",JSON.stringify(items))}catch(e){}};
+const plain=()=>items.map(({pr,cat,maker,name,price})=>({pr,cat,maker,name,price}));
+function persist(){cache();if(!cfg.url)return;dirty=true;stText="未保存";status(stText);clearTimeout(timer);timer=setTimeout(flush,800)}
+async function api(body){
+ const r=body?await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:cfg.token,...body})})
+  :await fetch(cfg.url+(cfg.url.includes("?")?"&":"?")+"token="+encodeURIComponent(cfg.token)+"&t="+Date.now());
+ let j;try{j=await r.json()}catch(e){throw new Error("format")}
+ if(!j||!j.ok)throw new Error(j&&j.error||"format");return j;
+}
+const errText=e=>e.message==="token"?"合言葉が違います":e.message==="format"?"URLが正しくないようです":"通信できませんでした";
+async function flush(){
+ if(!cfg.url||!dirty)return;
+ if(saving){again=true;return}
+ saving=true;stText="保存中…";status(stText);
+ const snap=JSON.stringify(items);
+ try{await api({items:plain()});if(JSON.stringify(items)===snap)dirty=false;stText=dirty?"未保存":"保存済み"}
+ catch(e){stText="保存できませんでした："+errText(e)+"（↻で再試行）"}
+ saving=false;status(stText);
+ if(again){again=false;if(dirty)flush()}
+}
+async function pull(){
+ if(!cfg.url||dirty||saving)return;
+ stText="読み込み中…";status(stText);
+ try{const j=await api();
+  if(dirty||saving||drag||$("mask").classList.contains("on")){stText="";status(stText);return}
+  items=clean(j.items);cache();stText="最新です";render();
+ }catch(e){stText="読み込めませんでした："+errText(e);status(stText)}
+}
+try{items=clean(JSON.parse(localStorage.getItem("wl_items")||"[]"))}catch(e){}
+
+/* ---- render ---- */
+function view(){
+ let v=items.filter(x=>(!ui.cat||x.cat===ui.cat)&&(!ui.q||(x.name+" "+x.maker+" "+x.cat).toLowerCase().includes(ui.q.toLowerCase())));
+ const cmp=(a,b)=>a.localeCompare(b,"ja");
+ const s={pr:(a,b)=>a.pr-b.pr,priceD:(a,b)=>b.price-a.price,priceA:(a,b)=>a.price-b.price,cat:(a,b)=>cmp(a.cat,b.cat),maker:(a,b)=>cmp(a.maker,b.maker),name:(a,b)=>cmp(a.name,b.name)}[ui.sort];
+ if(s)v=v.slice().sort(s);
+ return v;
+}
+function rowHTML(x,i,n,manual){
+ const p=prOf(x.pr);
+ return `<div class="row" data-id="${esc(x.id)}">
+ <button class="grip" aria-label="ドラッグで並び替え" ${manual?"":"disabled"}>${ICON.grip}</button>
+ <span class="pc"><span class="chip" style="background:${p.c}">${p.l}<select data-act="pr" aria-label="優先度を変更">${PR.map(o=>`<option value="${o.k}"${o.k===x.pr?" selected":""}>${o.l}</option>`).join("")}</select></span></span>
+ <span class="sub c">${esc(x.cat)||"—"}</span>
+ <span class="sub m">${esc(x.maker)||"—"}</span>
+ <span class="nm">${esc(x.name)}</span>
+ <span class="sub cm">${[x.cat,x.maker].filter(Boolean).map(esc).join(" ・ ")||"—"}</span>
+ <span class="price num">${yen(x.price)}</span>
+ <span class="acts">
+  <button class="ib" data-act="up" aria-label="上へ" ${manual&&i>0?"":"disabled"}>${ICON.up}</button>
+  <button class="ib" data-act="dn" aria-label="下へ" ${manual&&i<n-1?"":"disabled"}>${ICON.dn}</button>
+  <button class="ib" data-act="ed" aria-label="編集">${ICON.ed}</button>
+  <button class="ib" data-act="del" aria-label="削除">${ICON.del}</button>
+ </span></div>`;
+}
+function render(){
+ const total=items.reduce((s,x)=>s+x.price,0);
+ $("total").textContent=yen(total);$("count").textContent=items.length+"件";
+ const max=Math.max(1,...PR.map(p=>items.filter(x=>x.pr===p.k).reduce((s,x)=>s+x.price,0)));
+ $("rcpt").innerHTML=PR.map(p=>{const its=items.filter(x=>x.pr===p.k),sum=its.reduce((s,x)=>s+x.price,0);
+  return `<div class="rrow"><span class="pl"><i class="dot" style="background:${p.c}"></i>${p.l}</span><span class="bar"><i style="width:${sum/max*100}%;background:${p.c}"></i></span><span class="num">${yen(sum)}<span class="n">${its.length}件</span></span></div>`}).join("");
+ const cats=[...new Set(items.map(x=>x.cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));
+ if(ui.cat&&!cats.includes(ui.cat))ui.cat="";
+ $("fcat").innerHTML=`<option value="">カテゴリ：すべて</option>`+cats.map(c=>`<option value="${esc(c)}"${c===ui.cat?" selected":""}>${esc(c)}</option>`).join("");
+ $("dl_cat").innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join("");
+ $("dl_maker").innerHTML=[...new Set(items.map(x=>x.maker).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("");
+ $("sort").value=ui.sort;$("q").value=ui.q;$("grp").checked=ui.grp;
+ const v=view();const filtered=!!(ui.cat||ui.q);
+ const manual=ui.sort==="manual"&&!filtered&&!ui.grp;
+ let h="";
+ if(ui.sort!=="manual")h+=`<span>表示だけ並び替え中です。</span><button class="btn" id="apply">この順番で保存</button>`;
+ else if(filtered||ui.grp)h+=`<span>絞り込み・まとめ表示中は並び替えできません。</span>`;
+ else h+=`<span>⠿ をドラッグ、または ▲▼ で並び替え</span>`;
+ if(ro)h=`<span>閲覧のみ（編集できるのはオーナーだけです）</span>`;
+ h+=`<span class="status" id="status">${esc(stText)}</span>`;
+ $("hint").innerHTML=h;
+ const head=`<div class="row head"><span></span><span>優先度</span><span>カテゴリ</span><span>メーカー</span><span>品名</span><span class="r">金額</span><span></span></div>`;
+ let body="";
+ if(!items.length)body=`<div class="empty">まだ何もありません。「＋ 追加」から欲しいものを登録しましょう。</div>`;
+ else if(!v.length)body=`<div class="empty">条件に合うものがありません。</div>`;
+ else if(ui.grp){body=PR.map(p=>{const g=v.filter(x=>x.pr===p.k);if(!g.length)return"";return `<div class="ghead"><span class="pl"><i class="dot" style="background:${p.c}"></i>${p.l}（${g.length}件）</span><span class="num">${yen(g.reduce((s,x)=>s+x.price,0))}</span></div>`+g.map((x,i)=>rowHTML(x,i,g.length,false)).join("")}).join("")}
+ else body=v.map((x,i)=>rowHTML(x,i,v.length,manual)).join("");
+ const vt=v.reduce((s,x)=>s+x.price,0);
+ const foot=v.length&&filtered?`<div class="foot"><span>表示中の合計（${v.length}件）</span><span class="num">${yen(vt)}</span></div>`:"";
+ $("list").innerHTML=head+body+foot;
+ const ap=$("apply");if(ap)ap.onclick=applyOrder;
+}
+function commit(){render();persist()}
+function applyOrder(){const v=view();const rest=items.filter(x=>!v.includes(x));items=[...v,...rest];ui.sort="manual";saveUI();commit()}
+
+/* ---- events ---- */
+const idx=id=>items.findIndex(x=>x.id===id);
+$("list").addEventListener("change",e=>{const s=e.target.closest("select[data-act=pr]");if(!s)return;if(ro){render();return}const i=idx(s.closest(".row").dataset.id);if(i<0)return;items[i]={...items[i],pr:+s.value};commit()});
+$("list").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b||b.disabled||ro)return;const id=b.closest(".row").dataset.id,i=idx(id);if(i<0)return;const a=b.dataset.act;
+ if(a==="up"&&i>0){[items[i-1],items[i]]=[items[i],items[i-1]];commit()}
+ else if(a==="dn"&&i<items.length-1){[items[i+1],items[i]]=[items[i],items[i+1]];commit()}
+ else if(a==="ed")openForm(items[i]);
+ else if(a==="del"){const gone=items[i];items.splice(i,1);commit();toast(`「${gone.name}」を削除しました`,()=>{items.splice(Math.min(i,items.length),0,gone);commit()})}
+});
+$("sort").onchange=e=>{ui.sort=e.target.value;saveUI();render()};
+$("fcat").onchange=e=>{ui.cat=e.target.value;saveUI();render()};
+$("q").oninput=e=>{ui.q=e.target.value;render()};
+$("grp").onchange=e=>{ui.grp=e.target.checked;saveUI();render()};
+
+/* drag reorder */
+let drag=null;
+$("list").addEventListener("pointerdown",e=>{const g=e.target.closest(".grip");if(!g||g.disabled||ro)return;e.preventDefault();
+ const row=g.closest(".row"),r=row.getBoundingClientRect();
+ const ghost=row.cloneNode(true);ghost.classList.add("ghost");ghost.style.width=r.width+"px";ghost.style.left=r.left+"px";ghost.style.top=r.top+"px";document.body.appendChild(ghost);
+ row.classList.add("drag");drag={row,ghost,dy:e.clientY-r.top,id:row.dataset.id};g.setPointerCapture(e.pointerId)});
+$("list").addEventListener("pointermove",e=>{if(!drag)return;drag.ghost.style.top=(e.clientY-drag.dy)+"px";
+ const rows=[...$("list").querySelectorAll(".row[data-id]")];
+ for(const o of rows){if(o===drag.row)continue;const r=o.getBoundingClientRect();
+  if(e.clientY>r.top&&e.clientY<r.bottom){const after=e.clientY>r.top+r.height/2;o.parentNode.insertBefore(drag.row,after?o.nextSibling:o);break}}
+ if(e.clientY<60)scrollBy(0,-8);else if(e.clientY>innerHeight-60)scrollBy(0,8)});
+const endDrag=()=>{if(!drag)return;drag.ghost.remove();const order=[...$("list").querySelectorAll(".row[data-id]")].map(r=>r.dataset.id);const moved=order.join()!==items.map(x=>x.id).join();
+ const m=new Map(items.map(x=>[x.id,x]));items=order.map(id=>m.get(id)).filter(Boolean);drag=null;moved?commit():render()};
+$("list").addEventListener("pointerup",endDrag);$("list").addEventListener("pointercancel",endDrag);
+
+/* form */
+let editing=null,fpr=3;
+function seg(){$("seg").innerHTML=PR.map(p=>`<button type="button" data-k="${p.k}" class="${p.k===fpr?"on":""}" style="${p.k===fpr?`background:${p.c};border-color:${p.c}`:`border-color:${p.c};color:${p.c}`}">${p.l}</button>`).join("")}
+$("seg").onclick=e=>{const b=e.target.closest("button");if(b){fpr=+b.dataset.k;seg()}};
+function openForm(x){if(ro)return;editing=x||null;$("ftitle").textContent=x?"編集":"追加";fpr=x?x.pr:3;seg();
+ $("i_cat").value=x?x.cat:(ui.cat||"");$("i_maker").value=x?x.maker:"";$("i_name").value=x?x.name:"";$("i_price").value=x&&x.price?x.price:"";
+ $("mask").classList.add("on");setTimeout(()=>$("i_name").focus(),30)}
+const closeForm=()=>$("mask").classList.remove("on");
+$("add").onclick=()=>openForm();$("cancel").onclick=closeForm;
+$("mask").addEventListener("click",e=>{if(e.target===$("mask"))closeForm()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeForm()});
+$("form").addEventListener("submit",e=>{e.preventDefault();
+ const price=+String($("i_price").value).replace(/[^\d.]/g,"")||0;
+ const d={pr:fpr,cat:$("i_cat").value.trim(),maker:$("i_maker").value.trim(),name:$("i_name").value.trim(),price};
+ if(!d.name)return;
+ if(editing){const i=idx(editing.id);if(i>=0)items[i]={...items[i],...d}}
+ else items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...d});
+ closeForm();commit()});
+
+/* toast */
+let tt=null,undoFn=null;
+function toast(m,fn){$("tmsg").textContent=m;undoFn=fn;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),5000)}
+$("undo").onclick=()=>{if(undoFn)undoFn();undoFn=null;$("toast").classList.remove("on")};
+
+render();
+
+/* setup & sync */
+function openSetup(){$("s_url").value=cfg.url;$("s_tok").value=cfg.token;$("s_msg").textContent="";$("s_msg").className="note";$("smask").classList.add("on")}
+const closeSetup=()=>$("smask").classList.remove("on");
+$("setup").onclick=openSetup;$("s_cancel").onclick=closeSetup;
+$("smask").addEventListener("click",e=>{if(e.target===$("smask"))closeSetup()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSetup()});
+$("sform").addEventListener("submit",async e=>{e.preventDefault();
+ const url=$("s_url").value.trim(),token=$("s_tok").value.trim(),m=$("s_msg");
+ if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(url)){m.textContent="「https://script.google.com/…/exec」の形のURLを入れてください。";m.className="note err";return}
+ if(!token){m.textContent="合言葉を入れてください。";m.className="note err";return}
+ m.textContent="接続を確認しています…";m.className="note";$("s_ok").disabled=true;
+ const old=cfg;cfg={url,token};
+ try{const j=await api();
+  try{localStorage.setItem("wl_cfg",JSON.stringify(cfg))}catch(x){}
+  const remote=clean(j.items);
+  if(remote.length||!items.length){items=remote;cache();dirty=false;stText="接続しました"}
+  else{dirty=true;stText="この端末のリストをシートに保存します";setTimeout(flush,0)}
+  closeSetup();render();
+ }catch(x){cfg=old;m.textContent="接続できませんでした："+errText(x);m.className="note err"}
+ $("s_ok").disabled=false;
+});
+$("sync").onclick=()=>{if(!cfg.url)return openSetup();dirty?flush():pull()};
+addEventListener("online",()=>{dirty?flush():pull()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")dirty?flush():pull();else if(dirty)flush()});
+if(cfg.url)pull();else{stText="スプレッドシート未接続（⚙から設定）";status(stText);openSetup()}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
