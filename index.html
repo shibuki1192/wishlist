@@ -393,7 +393,7 @@ $("sync").onclick=()=>{if(!cfg.url)return openSetup();dirty?flush():pull()};
 addEventListener("online",()=>{dirty?flush():pull()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")dirty?flush():pull();else if(dirty)flush()});
 if(cfg.url)pull();else{stText="スプレッドシート未接続（⚙から設定）";status(stText);openSetup()}
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
 }
 </script>
 </body>
