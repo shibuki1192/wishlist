@@ -391,7 +391,7 @@ $("sform").addEventListener("submit",async e=>{e.preventDefault();
  }catch(x){cfg=old;m.textContent="接続できませんでした："+errText(x);m.className="note err"}
  $("s_ok").disabled=false;
 });
-/* 明細の一括コピー：表示中の行を「カテゴリ メーカー 品名」で1行ずつ */
+/* 明細の一括コピー：表示中の行を「カテゴリ メーカー 品名 金額」で1行ずつ */
 async function copyText(t){
  try{await navigator.clipboard.writeText(t);return true}catch(e){}
  const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(ta);
@@ -400,7 +400,7 @@ async function copyText(t){
 $("copy").onclick=async()=>{
  const v=ui.grp?PR.flatMap(p=>view().filter(x=>x.pr===p.k)):view();
  if(!v.length){toast("コピーするものがありません",null,"閉じる");return}
- const text=v.map(x=>[x.cat,x.maker,x.name].map(s=>s.trim()).filter(Boolean).join(" ")).join("\n");
+ const text=v.map(x=>[x.cat,x.maker,x.name].map(s=>s.trim()).concat(x.price?[yen(x.price)]:[]).filter(Boolean).join(" ")).join("\n");
  const ok=await copyText(text);
  toast(ok?`${v.length}件をコピーしました`:"コピーできませんでした",null,"閉じる");
 };
