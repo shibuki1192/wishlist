@@ -112,7 +112,8 @@ body.ro #add,body.ro .acts,body.ro .grip,body.ro #apply,body.ro .chip::after{dis
  .row>.nm{grid-area:nm;font-size:17px}.row>.cm{grid-area:sub;white-space:normal}
  .row>.c,.row>.m{display:none}.row>.acts{grid-area:a;justify-content:flex-start}
 }
-@media(min-width:701px){.row>.cm{display:none}}
+@media(min-width:701px){.row>.cm,.mkp{display:none}}
+.mkp{font-weight:500}
 </style>
 </head>
 <body>
@@ -249,8 +250,8 @@ function rowHTML(x,i,n,manual){
  <span class="pc"><span class="chip" style="background:${p.c}">${p.l}<select data-act="pr" aria-label="優先度を変更">${PR.map(o=>`<option value="${o.k}"${o.k===x.pr?" selected":""}>${o.l}</option>`).join("")}</select></span></span>
  <span class="sub c">${esc(x.cat)||"—"}</span>
  <span class="sub m">${esc(x.maker)||"—"}</span>
- <span class="nm">${esc(x.name)}</span>
- <span class="sub cm">${[x.cat,x.maker].filter(Boolean).map(esc).join(" ・ ")||"—"}</span>
+ <span class="nm">${x.maker?`<span class="mkp">${esc(x.maker)}・</span>`:""}${esc(x.name)}</span>
+ <span class="sub cm">${esc(x.cat)||"—"}</span>
  <span class="price num">${yen(x.price)}</span>
  <span class="acts">
   <button class="ib" data-act="up" aria-label="上へ" ${manual&&i>0?"":"disabled"}>${ICON.up}</button>
