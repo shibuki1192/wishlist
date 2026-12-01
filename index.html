@@ -29,7 +29,12 @@ body{margin:0;padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-c
 .num{font-family:Outfit,"Zen Kaku Gothic New",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px,env(safe-area-inset-right)) 0 max(4vw,14px,env(safe-area-inset-left))}
 .sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:20}
-header{padding:calc(env(safe-area-inset-top) + 20px) 0 18px}
+header{padding:calc(env(safe-area-inset-top) + 14px) 0 18px}
+.nav{display:inline-flex;background:light-dark(#f4f3ef,#202329);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:16px}
+.nav a{display:flex;align-items:center;min-height:40px;padding:0 16px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:700;font-size:15px}
+.nav a[aria-current]{background:var(--ink);color:var(--bg)}
+.nav a:focus-visible{outline:3px solid var(--p3);outline-offset:2px}
+.ib.buy{color:#2f9e44;border-color:light-dark(#b2f2bb,#2b5a36)}
 h1{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 18px;font-weight:900;text-wrap:balance}
 .top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:stretch}
 .tag{position:relative;background:var(--tag);color:var(--tagInk);border-radius:10px 18px 18px 10px;padding:18px 22px 18px 38px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
@@ -57,7 +62,7 @@ button,select,input{font:inherit;color:inherit}
 .hint{font-size:13px;color:var(--mute);margin:-4px 0 8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .hint button{min-height:34px;padding:0 12px;font-size:13px}
 .list{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:40px}
-.row{display:grid;grid-template-columns:36px 104px minmax(0,1fr) minmax(0,1.1fr) minmax(0,2fr) 110px 128px;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);background:var(--panel)}
+.row{display:grid;grid-template-columns:36px 104px minmax(0,1fr) minmax(0,1.1fr) minmax(0,2fr) 110px 170px;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);background:var(--panel)}
 .row.head{border-top:0;font-size:13px;color:var(--mute);font-weight:700;padding-block:10px}
 .row.head .r{text-align:right}
 .row .price{text-align:right;font-weight:700;font-size:17px}
@@ -94,7 +99,7 @@ button,select,input{font:inherit;color:inherit}
 .note{font-size:14px;color:var(--mute);margin:0 0 12px}.note.err{color:var(--p1)}
 .ibtn{width:44px;padding:0}
 .dacts{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:transform .25s,visibility .25s;visibility:hidden;z-index:70;max-width:calc(100% - 24px)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:transform .25s,visibility .25s;visibility:hidden;z-index:70;width:max-content;max-width:calc(100% - 24px)}
 .toast.on{transform:translateX(-50%);visibility:visible}
 .toast button{background:var(--tag);color:var(--tagInk);border:0;border-radius:8px;min-height:36px;padding:0 12px;font-weight:700;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -115,6 +120,7 @@ body.ro #add,body.ro .acts,body.ro .grip,body.ro #apply,body.ro .chip::after{dis
 <div class="sbar"></div>
 <div class="wrap">
 <header>
+ <nav class="nav" aria-label="ページ"><a href="./" aria-current="page">欲しいもの</a><a href="bought.html">購入済み</a></nav>
  <h1>買いたいものリスト</h1>
  <div class="top">
   <div class="tag"><small>全体の合計金額</small><span class="big num" id="total">¥0</span><span class="cnt" id="count">0件</span></div>
@@ -154,6 +160,15 @@ body.ro #add,body.ro .acts,body.ro .grip,body.ro #apply,body.ro .chip::after{dis
  <datalist id="dl_cat"></datalist><datalist id="dl_maker"></datalist>
  <div class="dacts"><button type="button" class="btn" id="cancel">キャンセル</button><button class="btn pri" type="submit">保存</button></div>
 </form></div>
+<div class="mask" id="bmask"><form class="dlg" id="bform">
+ <h2>購入済みにする</h2>
+ <p class="note" id="b_name"></p>
+ <div class="two">
+  <label class="f"><span>購入日</span><input id="b_date" type="date" required></label>
+  <label class="f"><span>買った金額（円）</span><input id="b_price" inputmode="numeric" autocomplete="off"></label>
+ </div>
+ <div class="dacts"><button type="button" class="btn" id="b_cancel">キャンセル</button><button class="btn pri" type="submit">購入済みに移す</button></div>
+</form></div>
 <div class="mask" id="smask"><form class="dlg" id="sform">
  <h2>スプレッドシートと接続</h2>
  <p class="note">Apps Scriptで発行した「ウェブアプリのURL」と、setupTokenを実行したときに表示された合言葉を入れてください。</p>
@@ -171,7 +186,7 @@ const prOf=k=>PR.find(p=>p.k===k)||PR[2];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const yen=n=>"¥"+Math.round(n||0).toLocaleString("ja-JP");
-const ICON={up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 15l6-6 6 6"/></svg>',dn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>',ed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',grip:'<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3" r="1.5"/><circle cx="11" cy="3" r="1.5"/><circle cx="5" cy="8" r="1.5"/><circle cx="11" cy="8" r="1.5"/><circle cx="5" cy="13" r="1.5"/><circle cx="11" cy="13" r="1.5"/></svg>'};
+const ICON={buy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 15l6-6 6 6"/></svg>',dn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>',ed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',grip:'<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3" r="1.5"/><circle cx="11" cy="3" r="1.5"/><circle cx="5" cy="8" r="1.5"/><circle cx="11" cy="8" r="1.5"/><circle cx="5" cy="13" r="1.5"/><circle cx="11" cy="13" r="1.5"/></svg>'};
 
 let items=[];let ui={sort:"manual",cat:"",q:"",grp:false};
 try{Object.assign(ui,JSON.parse(localStorage.getItem("wl_ui")||"{}"))}catch(e){}
@@ -181,8 +196,11 @@ const clean=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==="object").map(x=>
 /* ---- storage: Googleスプレッドシート ---- */
 let cfg={url:"",token:""};try{Object.assign(cfg,JSON.parse(localStorage.getItem("wl_cfg")||"{}"))}catch(e){}
 let ro=false,dirty=false,saving=false,again=false,timer=null;
+let buyQ=[];try{buyQ=JSON.parse(localStorage.getItem("wl_buyq")||"[]")}catch(e){}
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const status=t=>{const s=$("status");if(s)s.textContent=t};let stText="";
-const cache=()=>{try{localStorage.setItem("wl_items",JSON.stringify(items))}catch(e){}};
+const cache=()=>{try{localStorage.setItem("wl_items",JSON.stringify(items));localStorage.setItem("wl_buyq",JSON.stringify(buyQ))}catch(e){}};
 const plain=()=>items.map(({pr,cat,maker,name,price})=>({pr,cat,maker,name,price}));
 function persist(){cache();if(!cfg.url)return;dirty=true;stText="未保存";status(stText);clearTimeout(timer);timer=setTimeout(flush,800)}
 async function api(body){
@@ -196,8 +214,11 @@ async function flush(){
  if(!cfg.url||!dirty)return;
  if(saving){again=true;return}
  saving=true;stText="保存中…";status(stText);
- const snap=JSON.stringify(items);
- try{await api({items:plain()});if(JSON.stringify(items)===snap)dirty=false;stText=dirty?"未保存":"保存済み"}
+ const snap=JSON.stringify(items),sent=buyQ.slice();
+ try{const body={items:plain()};if(sent.length)body.appendBought=sent;
+  const j=await api(body);buyQ=buyQ.slice(sent.length);
+  try{localStorage.setItem("wl_bought",JSON.stringify(j.bought||[]))}catch(e){}
+  if(JSON.stringify(items)===snap&&!buyQ.length)dirty=false;cache();stText=dirty?"未保存":"保存済み"}
  catch(e){stText="保存できませんでした："+errText(e)+"（↻で再試行）"}
  saving=false;status(stText);
  if(again){again=false;if(dirty)flush()}
@@ -207,10 +228,12 @@ async function pull(){
  stText="読み込み中…";status(stText);
  try{const j=await api();
   if(dirty||saving||drag||$("mask").classList.contains("on")){stText="";status(stText);return}
-  items=clean(j.items);cache();stText="最新です";render();
+  items=clean(j.items);cache();try{localStorage.setItem("wl_bought",JSON.stringify(j.bought||[]))}catch(x){}stText="最新です";render();
  }catch(e){stText="読み込めませんでした："+errText(e);status(stText)}
 }
 try{items=clean(JSON.parse(localStorage.getItem("wl_items")||"[]"))}catch(e){}
+if(buyQ.length)dirty=true;
+async function settle(){const t=Date.now();if(dirty&&!saving){clearTimeout(timer);flush()}while((dirty||saving)&&Date.now()-t<4000)await new Promise(r=>setTimeout(r,150))}
 
 /* ---- render ---- */
 function view(){
@@ -233,6 +256,7 @@ function rowHTML(x,i,n,manual){
  <span class="acts">
   <button class="ib" data-act="up" aria-label="上へ" ${manual&&i>0?"":"disabled"}>${ICON.up}</button>
   <button class="ib" data-act="dn" aria-label="下へ" ${manual&&i<n-1?"":"disabled"}>${ICON.dn}</button>
+  <button class="ib buy" data-act="buy" aria-label="購入した">${ICON.buy}</button>
   <button class="ib" data-act="ed" aria-label="編集">${ICON.ed}</button>
   <button class="ib" data-act="del" aria-label="削除">${ICON.del}</button>
  </span></div>`;
@@ -279,6 +303,7 @@ $("list").addEventListener("click",e=>{const b=e.target.closest("button[data-act
  if(a==="up"&&i>0){[items[i-1],items[i]]=[items[i],items[i-1]];commit()}
  else if(a==="dn"&&i<items.length-1){[items[i+1],items[i]]=[items[i],items[i+1]];commit()}
  else if(a==="ed")openForm(items[i]);
+ else if(a==="buy")openBuy(items[i]);
  else if(a==="del"){const gone=items[i];items.splice(i,1);commit();toast(`「${gone.name}」を削除しました`,()=>{items.splice(Math.min(i,items.length),0,gone);commit()})}
 });
 $("sort").onchange=e=>{ui.sort=e.target.value;saveUI();render()};
@@ -322,8 +347,25 @@ $("form").addEventListener("submit",e=>{e.preventDefault();
 
 /* toast */
 let tt=null,undoFn=null;
-function toast(m,fn){$("tmsg").textContent=m;undoFn=fn;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),5000)}
-$("undo").onclick=()=>{if(undoFn)undoFn();undoFn=null;$("toast").classList.remove("on")};
+function toast(m,fn,label){$("tmsg").textContent=m;$("undo").textContent=label||"元に戻す";undoFn=fn;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),5000)}
+$("undo").onclick=()=>{const f=undoFn;undoFn=null;$("toast").classList.remove("on");if(f)f()};
+/* buy */
+let buying=null;
+function openBuy(x){buying=x;$("b_name").textContent=x.name+(x.maker?"（"+x.maker+"）":"");$("b_date").value=today();$("b_price").value=x.price||"";$("bmask").classList.add("on")}
+const closeBuy=()=>$("bmask").classList.remove("on");
+$("b_cancel").onclick=closeBuy;
+$("bmask").addEventListener("click",e=>{if(e.target===$("bmask"))closeBuy()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBuy()});
+$("bform").addEventListener("submit",e=>{e.preventDefault();if(!buying)return;
+ const i=idx(buying.id);if(i<0){closeBuy();return}
+ const x=items[i];items.splice(i,1);
+ buyQ.push({date:$("b_date").value||today(),cat:x.cat,maker:x.maker,name:x.name,price:+String($("b_price").value).replace(/[^\d.]/g,"")||0});
+ buying=null;closeBuy();commit();
+ if(!cfg.url)toast("スプレッドシートに接続すると購入済みに保存されます",null,"閉じる");
+ else toast(`「${x.name}」を購入済みに移しました`,async()=>{await settle();location.href="bought.html"},"購入済みを見る")});
+/* ページ移動の前に保存を済ませる */
+document.querySelectorAll(".nav a:not([aria-current])").forEach(a=>a.addEventListener("click",async e=>{if(!dirty&&!saving)return;e.preventDefault();await settle();location.href=a.href}));
+addEventListener("pagehide",()=>{if(dirty)flush()});
 
 render();
 
