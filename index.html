@@ -130,6 +130,7 @@ body.ro #add,body.ro .acts,body.ro .grip,body.ro #apply,body.ro .chip::after{dis
 <div class="tools">
  <button class="btn pri" id="add">＋ 追加</button>
  <button class="btn ibtn" id="sync" aria-label="スプレッドシートと同期">↻</button>
+ <button class="btn" id="copy" aria-label="表示中の明細をコピー">コピー</button>
  <button class="btn ibtn" id="setup" aria-label="接続設定">⚙</button>
  <select id="sort" aria-label="並び順">
   <option value="manual">並び順：手動</option>
@@ -390,6 +391,19 @@ $("sform").addEventListener("submit",async e=>{e.preventDefault();
  }catch(x){cfg=old;m.textContent="接続できませんでした："+errText(x);m.className="note err"}
  $("s_ok").disabled=false;
 });
+/* 明細の一括コピー：表示中の行を「カテゴリ メーカー 品名」で1行ずつ */
+async function copyText(t){
+ try{await navigator.clipboard.writeText(t);return true}catch(e){}
+ const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(ta);
+ ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.remove();return ok;
+}
+$("copy").onclick=async()=>{
+ const v=ui.grp?PR.flatMap(p=>view().filter(x=>x.pr===p.k)):view();
+ if(!v.length){toast("コピーするものがありません",null,"閉じる");return}
+ const text=v.map(x=>[x.cat,x.maker,x.name].map(s=>s.trim()).filter(Boolean).join(" ")).join("\n");
+ const ok=await copyText(text);
+ toast(ok?`${v.length}件をコピーしました`:"コピーできませんでした",null,"閉じる");
+};
 $("sync").onclick=()=>{if(!cfg.url)return openSetup();dirty?flush():pull()};
 addEventListener("online",()=>{dirty?flush():pull()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")dirty?flush():pull();else if(dirty)flush()});
