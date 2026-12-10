@@ -68,6 +68,9 @@ details[open] .gh h2::before{transform:rotate(90deg)}
 .row .d{color:var(--mute);font-size:14px}
 .row .nm{font-weight:700}
 .row .mkp{font-weight:500}
+.memo{display:block;margin-top:4px;padding:6px 10px;border-radius:8px;background:var(--soft);color:var(--mute);font-size:14px;font-weight:400;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.memo.open{-webkit-line-clamp:unset;display:block}
+.f textarea{min-height:88px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;color:inherit;resize:vertical;width:100%}
 .row .price{text-align:right;font-weight:700;font-size:17px}
 .acts{display:flex;gap:4px;justify-content:flex-end}
 .ib{width:36px;height:40px;border-radius:8px;border:1px solid var(--line);background:none;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
@@ -134,6 +137,7 @@ details[open] .gh h2::before{transform:rotate(90deg)}
   <label class="f"><span>メーカー</span><input id="i_maker" list="dl_maker" autocomplete="off"></label>
  </div>
  <label class="f"><span>品名</span><input id="i_name" required autocomplete="off"></label>
+ <label class="f"><span>メモ</span><textarea id="i_memo" rows="3" placeholder="買った店、保証期限、使ってみた感想など"></textarea></label>
  <datalist id="dl_cat"></datalist><datalist id="dl_maker"></datalist>
  <div class="dacts"><button type="button" class="btn" id="cancel">キャンセル</button><button class="btn pri" type="submit">保存</button></div>
 </form></div>
@@ -150,7 +154,7 @@ const fmtD=s=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s||"");return m?`${m[
 const NOCAT="未分類";
 const ICON={ed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>',del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>'};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const clean=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==="object").map(x=>({id:String(x.id||uid()),date:/^\d{4}-\d{1,2}-\d{1,2}$/.test(String(x.date))?String(x.date):today(),cat:String(x.cat??""),maker:String(x.maker??""),name:String(x.name??""),price:Math.max(0,+x.price||0)}));
+const clean=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==="object").map(x=>({id:String(x.id||uid()),date:/^\d{4}-\d{1,2}-\d{1,2}$/.test(String(x.date))?String(x.date):today(),cat:String(x.cat??""),maker:String(x.maker??""),name:String(x.name??""),price:Math.max(0,+x.price||0),memo:String(x.memo??"")}));
 
 let bought=[];let ui={year:"",month:"",sort:"new",q:""};
 try{Object.assign(ui,JSON.parse(localStorage.getItem("wl_bui")||"{}"))}catch(e){}
@@ -163,7 +167,7 @@ let dirty=false,saving=false,again=false,timer=null;
 let backQ=[];try{backQ=JSON.parse(localStorage.getItem("wl_backq")||"[]")}catch(e){}
 let stText="";const status=t=>{stText=t;$("status").textContent=t};
 const cache=()=>{try{localStorage.setItem("wl_bought",JSON.stringify(bought));localStorage.setItem("wl_backq",JSON.stringify(backQ))}catch(e){}};
-const plain=()=>bought.map(({date,cat,maker,name,price})=>({date,cat,maker,name,price}));
+const plain=()=>bought.map(({date,cat,maker,name,price,memo})=>({date,cat,maker,name,price,memo}));
 function persist(){cache();if(!cfg.url)return;dirty=true;status("未保存");clearTimeout(timer);timer=setTimeout(flush,800)}
 async function api(body){
  const r=body?await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:cfg.token,...body})})
@@ -203,7 +207,7 @@ async function settle(){const t=Date.now();if(dirty&&!saving){clearTimeout(timer
 
 /* ---- render ---- */
 function inPeriod(x){const [y,m]=x.date.split("-");return(!ui.year||y===ui.year)&&(!ui.year||!ui.month||+m===+ui.month)}
-function matches(x){const q=ui.q.trim().toLowerCase();return !q||(x.name+" "+x.maker+" "+x.cat).toLowerCase().includes(q)}
+function matches(x){const q=ui.q.trim().toLowerCase();return !q||(x.name+" "+x.maker+" "+x.cat+" "+x.memo).toLowerCase().includes(q)}
 function render(){
  const years=[...new Set(bought.map(x=>x.date.slice(0,4)))].sort().reverse();
  if(ui.year&&!years.includes(ui.year)){ui.year="";ui.month=""}
@@ -229,7 +233,7 @@ function render(){
   const shown=gs.map((g,i)=>({...g,i,rows:g.a.filter(matches).sort(cmp)})).filter(g=>g.rows.length);
   if(!shown.length)html=`<div class="empty">条件に合うものがありません。</div>`;
   else html=shown.map(g=>`<details class="grp" id="g${g.i}" open><summary class="gh"><h2>${esc(g.k)}<span class="n">${g.rows.length}件</span></h2><span class="num">${yen(g.rows.reduce((s,x)=>s+x.price,0))}</span></summary>`+
-   g.rows.map(x=>`<div class="row" data-id="${esc(x.id)}"><span class="d num">${fmtD(x.date)}</span><span class="nm">${x.maker?`<span class="mkp">${esc(x.maker)}・</span>`:""}${esc(x.name)}</span><span class="price num">${yen(x.price)}</span><span class="acts"><button class="ib" data-act="ed" aria-label="編集">${ICON.ed}</button><button class="ib" data-act="back" aria-label="欲しいものリストに戻す">${ICON.back}</button><button class="ib" data-act="del" aria-label="削除">${ICON.del}</button></span></div>`).join("")+`</details>`).join("");
+   g.rows.map(x=>`<div class="row" data-id="${esc(x.id)}"><span class="d num">${fmtD(x.date)}</span><span class="nm">${x.maker?`<span class="mkp">${esc(x.maker)}・</span>`:""}${esc(x.name)}${x.memo?`<span class="memo">${esc(x.memo)}</span>`:""}</span><span class="price num">${yen(x.price)}</span><span class="acts"><button class="ib" data-act="ed" aria-label="編集">${ICON.ed}</button><button class="ib" data-act="back" aria-label="欲しいものリストに戻す">${ICON.back}</button><button class="ib" data-act="del" aria-label="削除">${ICON.del}</button></span></div>`).join("")+`</details>`).join("");
  }
  $("list").innerHTML=html;
 }
@@ -238,10 +242,11 @@ function commit(){render();persist()}
 /* ---- events ---- */
 const idx=id=>bought.findIndex(x=>x.id===id);
 $("rcpt").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const g=$("g"+b.dataset.go);if(g){g.open=true;g.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}});
-$("list").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b)return;const i=idx(b.closest(".row").dataset.id);if(i<0)return;const x=bought[i];
+$("list").addEventListener("click",e=>{const mm=e.target.closest(".memo");if(mm){mm.classList.toggle("open");return}
+ const b=e.target.closest("button[data-act]");if(!b)return;const i=idx(b.closest(".row").dataset.id);if(i<0)return;const x=bought[i];
  if(b.dataset.act==="ed")openForm(x);
  else if(b.dataset.act==="del"){bought.splice(i,1);commit();toast(`「${x.name}」を削除しました`,"元に戻す",()=>{bought.splice(Math.min(i,bought.length),0,x);commit()})}
- else if(b.dataset.act==="back"){bought.splice(i,1);backQ.push({pr:3,cat:x.cat,maker:x.maker,name:x.name,price:x.price});commit();toast(`「${x.name}」を欲しいものリストに戻しました`,"リストを見る",async()=>{await settle();location.href="./"})}
+ else if(b.dataset.act==="back"){bought.splice(i,1);backQ.push({pr:3,cat:x.cat,maker:x.maker,name:x.name,price:x.price,memo:x.memo});commit();toast(`「${x.name}」を欲しいものリストに戻しました`,"リストを見る",async()=>{await settle();location.href="./"})}
 });
 $("year").onchange=e=>{ui.year=e.target.value;if(!ui.year)ui.month="";saveUI();render()};
 $("month").onchange=e=>{ui.month=e.target.value;saveUI();render()};
@@ -250,14 +255,14 @@ $("q").oninput=e=>{ui.q=e.target.value;render()};
 
 let editing=null;
 function openForm(x){editing=x||null;$("ftitle").textContent=x?"記録を編集":"記録を追加";
- $("i_date").value=x?x.date.replace(/-(\d)(?!\d)/g,"-0$1"):today();$("i_price").value=x&&x.price?x.price:"";$("i_cat").value=x?x.cat:"";$("i_maker").value=x?x.maker:"";$("i_name").value=x?x.name:"";
+ $("i_date").value=x?x.date.replace(/-(\d)(?!\d)/g,"-0$1"):today();$("i_price").value=x&&x.price?x.price:"";$("i_cat").value=x?x.cat:"";$("i_maker").value=x?x.maker:"";$("i_name").value=x?x.name:"";$("i_memo").value=x?x.memo:"";
  $("mask").classList.add("on");setTimeout(()=>$("i_name").focus(),30)}
 const closeForm=()=>$("mask").classList.remove("on");
 $("add").onclick=()=>openForm();$("cancel").onclick=closeForm;
 $("mask").addEventListener("click",e=>{if(e.target===$("mask"))closeForm()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeForm()});
 $("form").addEventListener("submit",e=>{e.preventDefault();
- const d={date:$("i_date").value||today(),price:+String($("i_price").value).replace(/[^\d.]/g,"")||0,cat:$("i_cat").value.trim(),maker:$("i_maker").value.trim(),name:$("i_name").value.trim()};
+ const d={date:$("i_date").value||today(),price:+String($("i_price").value).replace(/[^\d.]/g,"")||0,cat:$("i_cat").value.trim(),maker:$("i_maker").value.trim(),name:$("i_name").value.trim(),memo:$("i_memo").value.trim()};
  if(!d.name)return;
  if(editing){const i=idx(editing.id);if(i>=0)bought[i]={...bought[i],...d}}else bought.push({id:uid(),...d});
  closeForm();commit()});
