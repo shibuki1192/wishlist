@@ -5,281 +5,228 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="買いたいもの">
-<meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>購入済み</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
 <style>
-/* VOICE: 欲しいものリストと同じ道具の、振り返り用のページ。
-   IDEA: 使い終わった値札＝レシートの束。合計は緑の値札、カテゴリ別の小計が明細。
-   PICTURE: カテゴリごとにまとまったリストそのもの。上部に合計と、カテゴリ別の帯グラフ。
-   COLOUR/TYPE: 欲しいものページと同じ白地＋墨。こちらの値札は「買えた」緑#8ce99a。
-   LAYOUT: ナビ → 合計と内訳 → 期間・検索 → カテゴリ別のまとまり。 */
-:root{color-scheme:light dark;--bg:light-dark(#fafaf8,#121316);--panel:light-dark(#fff,#1b1d22);--ink:light-dark(#17181c,#ecedf0);--mute:light-dark(#6b6e76,#9a9da6);--line:light-dark(#e6e5e1,#2b2e35);--tag:#8ce99a;--tagInk:#0b2512;--bar:#2f9e44;--soft:light-dark(#f4f3ef,#202329);--warn:#e5484d}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
-.num{font-family:Outfit,"Zen Kaku Gothic New",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px,env(safe-area-inset-right)) 0 max(4vw,14px,env(safe-area-inset-left))}
-.sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:20}
-header{padding:calc(env(safe-area-inset-top) + 14px) 0 18px}
-.nav{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:16px}
-.nav a{display:flex;align-items:center;min-height:40px;padding:0 16px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:700;font-size:15px}
-.nav a[aria-current]{background:var(--ink);color:var(--bg)}
-h1{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 18px;font-weight:900}
-.top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px}
-.tag{position:relative;background:var(--tag);color:var(--tagInk);border-radius:10px 18px 18px 10px;padding:18px 22px}
-.tag small{display:block;font-size:14px;font-weight:700;opacity:.75}
-.tag .big{font-size:clamp(34px,6vw,48px);font-weight:700;line-height:1.05;display:block;margin:4px 0}
-.tag .cnt{font-size:14px;font-weight:500}
-.rcpt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 18px}
-.rrow{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;width:100%;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
-.rrow+.rrow{border-top:1px dashed var(--line)}
-.rrow .c{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar{height:10px;border-radius:5px;background:light-dark(#efeeea,#262930);overflow:hidden}
-.bar i{display:block;height:100%;border-radius:5px;background:var(--bar)}
-.rrow .num{font-weight:700;text-align:right}
-.rrow .n{color:var(--mute);font-size:13px;font-weight:400;margin-left:6px}
-.more{font-size:13px;color:var(--mute);padding:6px 0 4px}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0;position:sticky;top:env(safe-area-inset-top);background:var(--bg);z-index:5}
-button,select,input{font:inherit;color:inherit}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;font-size:15px}
-.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.ibtn{width:44px;padding:0}
-.btn:focus-visible,select:focus-visible,input:focus-visible,.ib:focus-visible,.rrow:focus-visible,.nav a:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
-.tools select,.tools input{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0 12px;font-size:16px}
-.tools input{flex:1 1 180px}
-.hint{font-size:13px;color:var(--mute);margin:-4px 0 10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.grp{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px;scroll-margin-top:calc(env(safe-area-inset-top) + 84px)}
-.gh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;background:var(--soft);cursor:pointer;list-style:none}
-.gh::-webkit-details-marker{display:none}
-.gh h2{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
-.gh h2::before{content:"▸";font-size:12px;color:var(--mute);transition:transform .15s}
-details[open] .gh h2::before{transform:rotate(90deg)}
-.gh .n{color:var(--mute);font-size:13px;font-weight:400}
-.gh .num{font-weight:700;font-size:17px}
-.row{display:grid;grid-template-columns:6.2em minmax(0,1fr) 110px 128px;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
-.row .d{color:var(--mute);font-size:14px}
-.row .nm{font-weight:700}
-.row .mkp{font-weight:500}
-.memo{display:block;margin-top:4px;padding:6px 10px;border-radius:8px;background:var(--soft);color:var(--mute);font-size:14px;font-weight:400;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
-.memo.open{-webkit-line-clamp:unset;display:block}
-.f textarea{min-height:88px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;color:inherit;resize:vertical;width:100%}
-.row .price{text-align:right;font-weight:700;font-size:17px}
-.acts{display:flex;gap:4px;justify-content:flex-end}
-.ib{width:36px;height:40px;border-radius:8px;border:1px solid var(--line);background:none;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
-.ib svg{width:18px;height:18px}
-.empty{padding:40px 20px;text-align:center;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:12px}
-.mask.on{display:flex}
-@media(min-width:601px){.mask{align-items:center}}
-.dlg{background:var(--panel);border-radius:16px;width:min(520px,100%);padding:20px;max-height:92vh;overflow:auto}
-.dlg h2{margin:0 0 14px;font-size:20px}
-.f{display:grid;gap:4px;margin-bottom:12px}
-.f span{font-size:14px;font-weight:700}
-.f input{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 12px;font-size:16px;width:100%}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.note{font-size:14px;color:var(--mute);margin:0 0 12px}
-.dacts{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(140px);visibility:hidden;background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:transform .25s,visibility .25s;z-index:70;width:max-content;max-width:calc(100% - 24px)}
-.toast.on{transform:translateX(-50%);visibility:visible}
-.toast button{background:var(--tag);color:var(--tagInk);border:0;border-radius:8px;min-height:36px;padding:0 12px;font-weight:700;cursor:pointer;white-space:nowrap}
-@media(prefers-reduced-motion:reduce){.toast,.gh h2::before{transition:none}}
-@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){
- .row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm price" "d d" "a a";row-gap:4px}
- .row>.nm{grid-area:nm;font-size:17px}.row>.price{grid-area:price}.row>.d{grid-area:d}.row>.acts{grid-area:a;justify-content:flex-start}
-}
+.gh{width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:8px;border:0;background:none;padding:0 16px 6px;font-size:13px;color:var(--label2);text-align:left;min-height:32px;align-items:flex-end}
+.gh b{font-size:20px;font-weight:700;color:var(--label);display:flex;align-items:center;gap:6px}
+.gh b svg{width:12px;height:12px;color:var(--tint);transition:transform .2s;transform:rotate(90deg)}
+.gh[aria-expanded=false] b svg{transform:none}
+.gh .num{font-size:15px;color:var(--label)}
+.gh:active{opacity:.5}
+.sec.closed .list,.sec.closed .sec-f{display:none}
 </style>
 </head>
 <body>
-<div class="sbar"></div>
-<div class="wrap">
-<header>
- <nav class="nav" aria-label="ページ"><a href="./">欲しいもの</a><a href="bought.html" aria-current="page">購入済み</a></nav>
- <h1>購入済み</h1>
- <div class="top">
-  <div class="tag"><small id="plabel">これまでに買った合計</small><span class="big num" id="total">¥0</span><span class="cnt" id="count">0件</span></div>
-  <div class="rcpt" id="rcpt" aria-label="カテゴリごとの金額"></div>
- </div>
-</header>
-<div class="tools">
- <button class="btn pri" id="add">＋ 記録</button>
- <button class="btn ibtn" id="sync" aria-label="スプレッドシートと同期">↻</button>
- <select id="year" aria-label="年"></select>
- <select id="month" aria-label="月"></select>
- <select id="sort" aria-label="並び順">
-  <option value="new">新しい順</option>
-  <option value="old">古い順</option>
-  <option value="priceD">金額が高い順</option>
- </select>
- <input id="q" type="search" placeholder="品名・メーカーで検索" aria-label="検索">
-</div>
-<div class="hint"><span>カテゴリ名をタップで開閉。上の内訳をタップでそのカテゴリへ移動します。</span><span id="status"></span></div>
-<div id="list"></div>
-<div style="height:40px"></div>
-</div>
+<header class="navbar"><div class="in">
+ <span class="lead"></span>
+ <span class="ttl" aria-hidden="true">購入済み</span>
+ <span class="trail" id="navTrail"></span>
+</div></header>
 
-<div class="mask" id="mask"><form class="dlg" id="form">
- <h2 id="ftitle">記録を追加</h2>
- <div class="two">
-  <label class="f"><span>購入日</span><input id="i_date" type="date" required></label>
-  <label class="f"><span>金額（円）</span><input id="i_price" inputmode="numeric" autocomplete="off" placeholder="0"></label>
- </div>
- <div class="two">
-  <label class="f"><span>カテゴリ</span><input id="i_cat" list="dl_cat" autocomplete="off"></label>
-  <label class="f"><span>メーカー</span><input id="i_maker" list="dl_maker" autocomplete="off"></label>
- </div>
- <label class="f"><span>品名</span><input id="i_name" required autocomplete="off"></label>
- <label class="f"><span>メモ</span><textarea id="i_memo" rows="3" placeholder="買った店、保証期限、使ってみた感想など"></textarea></label>
- <datalist id="dl_cat"></datalist><datalist id="dl_maker"></datalist>
- <div class="dacts"><button type="button" class="btn" id="cancel">キャンセル</button><button class="btn pri" type="submit">保存</button></div>
-</form></div>
-<div class="toast" id="toast"><span id="tmsg"></span><button id="undo">元に戻す</button></div>
+<main class="wrap">
+ <h1 class="large">購入済み</h1>
+ <div class="tag green"><small id="plabel">これまでに買った合計</small><span class="big num" id="total">¥0</span><span class="cnt" id="count">0件</span></div>
 
+ <div class="sec"><div class="sec-h"><span>カテゴリごとの金額</span></div><div class="list" id="rcpt"></div></div>
+
+ <div class="search" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+  <input id="q" type="search" placeholder="品名・メーカー・メモ" aria-label="検索" enterkeyhint="search" autocomplete="off">
+  <button type="button" class="clr" aria-label="検索語を消去"></button></div>
+ <div class="filters">
+  <label class="popup" id="yearBtn"><span id="yearLbl">すべての期間</span><i class="ud"></i><select id="year" aria-label="年"></select></label>
+  <label class="popup" id="monthBtn"><span id="monthLbl">すべての月</span><i class="ud"></i><select id="month" aria-label="月"></select></label>
+  <button type="button" class="popup" id="sortBtn" aria-haspopup="menu"><span id="sortLbl">新しい順</span><i class="ud"></i></button>
+ </div>
+
+ <div id="listArea"></div>
+ <div class="sec-f" id="status" role="status"></div>
+</main>
+
+<nav class="tabbar" aria-label="セクション">
+ <a href="./" id="tabWish"></a>
+ <a href="bought.html" aria-current="page" id="tabBought"></a>
+</nav>
+
+<!-- 記録の追加・編集シート -->
+<section class="sheet" id="editSheet" aria-labelledby="eTtl">
+ <div class="grab"><i></i></div>
+ <div class="sh"><span class="l"><button type="button" class="bb" id="eCancel">キャンセル</button></span><h2 id="eTtl">記録を追加</h2><span class="r"><button type="button" class="bb prom" id="eSave">保存</button></span></div>
+ <div class="sb"><form id="eForm" autocomplete="off">
+  <div class="sec" style="margin-top:12px"><div class="list">
+   <div class="fl"><label for="i_date">購入日</label><input id="i_date" type="date"></div>
+   <div class="fl"><label for="i_name">品名</label><input id="i_name" placeholder="必須" enterkeyhint="next"><button type="button" class="clr" aria-label="消去"></button></div>
+   <div class="fl"><label for="i_maker">メーカー</label><input id="i_maker" list="dl_maker" placeholder="任意" enterkeyhint="next"><button type="button" class="clr" aria-label="消去"></button></div>
+   <div class="fl"><label for="i_cat">カテゴリ</label><input id="i_cat" list="dl_cat" placeholder="任意" enterkeyhint="next"><button type="button" class="clr" aria-label="消去"></button></div>
+   <div class="fl"><label for="i_price">金額</label><input id="i_price" inputmode="numeric" placeholder="¥0" enterkeyhint="next"><button type="button" class="clr" aria-label="消去"></button></div>
+  </div></div>
+  <div class="sec"><div class="sec-h">メモ</div><div class="list"><div class="fl ta"><textarea id="i_memo" aria-label="メモ" placeholder="買った店、保証期限、使ってみた感想など" style="padding-left:0"></textarea></div></div></div>
+  <div class="sec" id="eExtra"><div class="list">
+   <button type="button" class="cellbtn" id="eBack">欲しいものリストに戻す</button>
+   <button type="button" class="cellbtn red" id="eDel">削除</button>
+  </div></div>
+  <datalist id="dl_cat"></datalist><datalist id="dl_maker"></datalist>
+  <button type="submit" hidden></button>
+ </form></div>
+</section>
+
+<script src="core.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const yen=n=>"¥"+Math.round(n||0).toLocaleString("ja-JP");
-const pad=n=>String(n).padStart(2,"0");
-const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
-const fmtD=s=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s||"");return m?`${m[1]}/${pad(m[2])}/${pad(m[3])}`:"—"};
+const {$,esc,yen,pad,today,money,uid,store,I,toast,actionSheet,menu,sheet,swipeRows,cfg,api,errText,openSetup}=WL;
 const NOCAT="未分類";
-const ICON={ed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>',del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>'};
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const SORTS=[["new","新しい順"],["old","古い順"],["priceD","金額が高い順"]];
+const fmtD=s=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s||"");return m?`${m[1]}/${pad(m[2])}/${pad(m[3])}`:"—"};
 const clean=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==="object").map(x=>({id:String(x.id||uid()),date:/^\d{4}-\d{1,2}-\d{1,2}$/.test(String(x.date))?String(x.date):today(),cat:String(x.cat??""),maker:String(x.maker??""),name:String(x.name??""),price:Math.max(0,+x.price||0),memo:String(x.memo??"")}));
 
-let bought=[];let ui={year:"",month:"",sort:"new",q:""};
-try{Object.assign(ui,JSON.parse(localStorage.getItem("wl_bui")||"{}"))}catch(e){}
-const saveUI=()=>{try{localStorage.setItem("wl_bui",JSON.stringify(ui))}catch(e){}};
-try{bought=clean(JSON.parse(localStorage.getItem("wl_bought")||"[]"))}catch(e){}
+let bought=clean(store.get("wl_bought",[]));
+const ui=Object.assign({year:"",month:"",sort:"new",q:"",closed:[]},store.get("wl_bui",{}));
+const saveUI=()=>store.set("wl_bui",{year:ui.year,month:ui.month,sort:ui.sort,closed:ui.closed});
 
-/* ---- storage: Googleスプレッドシート ---- */
-let cfg={url:"",token:""};try{Object.assign(cfg,JSON.parse(localStorage.getItem("wl_cfg")||"{}"))}catch(e){}
-let dirty=false,saving=false,again=false,timer=null;
-let backQ=[];try{backQ=JSON.parse(localStorage.getItem("wl_backq")||"[]")}catch(e){}
-let stText="";const status=t=>{stText=t;$("status").textContent=t};
-const cache=()=>{try{localStorage.setItem("wl_bought",JSON.stringify(bought));localStorage.setItem("wl_backq",JSON.stringify(backQ))}catch(e){}};
+$("tabWish").innerHTML=I.cart+"<span>欲しいもの</span>";$("tabBought").innerHTML=I.bagF+"<span>購入済み</span>";
+for(const i of document.querySelectorAll("i.ud"))i.outerHTML=I.updown;
+for(const c of document.querySelectorAll(".clr"))c.innerHTML=I.xmark;
+$("navTrail").innerHTML=`<button type="button" class="circ" id="nMore" aria-label="その他" aria-haspopup="menu"><i>${I.more}</i></button><button type="button" class="circ prom" id="nAdd" aria-label="記録を追加"><i>${I.plus}</i></button>`;
+
+/* ---- 保存（スプレッドシート） ---- */
+let dirty=false,saving=false,again=false,timer=null,stText="";
+let backQ=store.get("wl_backq",[]);if(backQ.length)dirty=true;
+const status=t=>{stText=t;$("status").textContent=t};
+const cache=()=>{store.set("wl_bought",bought);store.set("wl_backq",backQ)};
 const plain=()=>bought.map(({date,cat,maker,name,price,memo})=>({date,cat,maker,name,price,memo}));
 function persist(){cache();if(!cfg.url)return;dirty=true;status("未保存");clearTimeout(timer);timer=setTimeout(flush,800)}
-async function api(body){
- const r=body?await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:cfg.token,...body})})
-  :await fetch(cfg.url+(cfg.url.includes("?")?"&":"?")+"token="+encodeURIComponent(cfg.token)+"&t="+Date.now());
- let j;try{j=await r.json()}catch(e){throw new Error("format")}
- if(!j||!j.ok)throw new Error(j&&j.error||"format");return j;
-}
-const errText=e=>e.message==="token"?"合言葉が違います":e.message==="format"?"URLが正しくないようです":"通信できませんでした";
 async function flush(){
  if(!cfg.url||!dirty)return;
  if(saving){again=true;return}
  saving=true;status("保存中…");
  const snap=JSON.stringify(bought),sent=backQ.slice();
- try{
-  const body={bought:plain()};if(sent.length)body.appendItems=sent;
-  const j=await api(body);
-  backQ=backQ.slice(sent.length);
-  try{localStorage.setItem("wl_items",JSON.stringify(j.items||[]))}catch(e){}
-  if(JSON.stringify(bought)===snap&&!backQ.length)dirty=false;
-  cache();status(dirty?"未保存":"保存済み");
- }catch(e){status("保存できませんでした："+errText(e)+"（↻で再試行）")}
+ try{const body={bought:plain()};if(sent.length)body.appendItems=sent;
+  const j=await api(body);backQ=backQ.slice(sent.length);store.set("wl_items",j.items||[]);
+  if(JSON.stringify(bought)===snap&&!backQ.length)dirty=false;cache();status(dirty?"未保存":"スプレッドシートに保存済み")}
+ catch(e){status("保存できませんでした："+errText(e)+"。…メニューの「スプレッドシートと同期」でやり直せます。")}
  saving=false;
  if(again){again=false;if(dirty)flush()}
 }
+const busy=()=>dirty||saving||document.querySelector(".sheet.on");
 async function pull(){
- if(!cfg.url||dirty||saving)return;
+ if(!cfg.url||busy())return;
  status("読み込み中…");
- try{const j=await api();
-  if(dirty||saving||$("mask").classList.contains("on")){status("");return}
-  bought=clean(j.bought);
-  try{localStorage.setItem("wl_items",JSON.stringify(j.items||[]))}catch(e){}
-  cache();render();status("最新です");
+ try{const j=await api();if(busy()){status("");return}
+  bought=clean(j.bought);store.set("wl_items",j.items||[]);cache();status("最新の内容です");render();
  }catch(e){status("読み込めませんでした："+errText(e))}
 }
-if(backQ.length)dirty=true;
 async function settle(){const t=Date.now();if(dirty&&!saving){clearTimeout(timer);flush()}while((dirty||saving)&&Date.now()-t<4000)await new Promise(r=>setTimeout(r,150))}
+const setup=()=>openSetup(j=>{bought=clean(j.bought);dirty=false;cache();store.set("wl_items",j.items||[]);status("接続しました");render()});
 
-/* ---- render ---- */
-function inPeriod(x){const [y,m]=x.date.split("-");return(!ui.year||y===ui.year)&&(!ui.year||!ui.month||+m===+ui.month)}
-function matches(x){const q=ui.q.trim().toLowerCase();return !q||(x.name+" "+x.maker+" "+x.cat+" "+x.memo).toLowerCase().includes(q)}
+/* ---- 表示 ---- */
+const inPeriod=x=>{const [y,m]=x.date.split("-");return(!ui.year||y===ui.year)&&(!ui.year||!ui.month||+m===+ui.month)};
+const matches=x=>{const q=ui.q.trim().toLowerCase();return !q||(x.name+" "+x.maker+" "+x.cat+" "+x.memo).toLowerCase().includes(q)};
+const catOf=x=>x.cat.trim()||NOCAT;
+function rowHTML(x){
+ return `<div class="li" data-id="${esc(x.id)}">
+ <div class="acts"><button type="button" class="a-back" data-act="back" tabindex="-1">${I.back}戻す</button><button type="button" class="a-del" data-act="del" tabindex="-1">${I.trash}削除</button></div>
+ <div class="main" role="button" tabindex="0" aria-label="${esc((x.maker?x.maker+" ":"")+x.name+" "+yen(x.price)+" "+fmtD(x.date))}">
+  <div class="body">
+   <div class="l1"><span class="ttl2">${x.maker?`<span class="mk">${esc(x.maker)}・</span>`:""}${esc(x.name)}</span><span class="price num">${yen(x.price)}</span></div>
+   <div class="l2"><span class="num">${fmtD(x.date)}</span></div>
+   ${x.memo?`<div class="memo">${esc(x.memo)}</div>`:""}
+  </div></div></div>`;
+}
 function render(){
  const years=[...new Set(bought.map(x=>x.date.slice(0,4)))].sort().reverse();
  if(ui.year&&!years.includes(ui.year)){ui.year="";ui.month=""}
  $("year").innerHTML=`<option value="">すべての期間</option>`+years.map(y=>`<option value="${esc(y)}"${y===ui.year?" selected":""}>${esc(y)}年</option>`).join("");
- $("month").innerHTML=`<option value="">${ui.year?"すべての月":"月"}</option>`+Array.from({length:12},(_,i)=>`<option value="${i+1}"${String(i+1)===String(ui.month)?" selected":""}>${i+1}月</option>`).join("");
- $("month").disabled=!ui.year;$("sort").value=ui.sort;$("q").value=ui.q;
+ $("month").innerHTML=`<option value="">すべての月</option>`+Array.from({length:12},(_,i)=>`<option value="${i+1}"${String(i+1)===String(ui.month)?" selected":""}>${i+1}月</option>`).join("");
+ $("yearLbl").textContent=ui.year?ui.year+"年":"すべての期間";$("yearBtn").classList.toggle("on",!!ui.year);
+ $("monthLbl").textContent=ui.month?ui.month+"月":"すべての月";$("monthBtn").classList.toggle("on",!!ui.month);
+ $("monthBtn").hidden=!ui.year;
+ $("sortLbl").textContent=SORTS.find(s=>s[0]===ui.sort)[1];
  $("plabel").textContent=ui.year?(ui.month?`${ui.year}年${ui.month}月に買った合計`:`${ui.year}年に買った合計`):"これまでに買った合計";
  const per=bought.filter(inPeriod);
  $("total").textContent=yen(per.reduce((s,x)=>s+x.price,0));$("count").textContent=per.length+"件";
- const groups=new Map();
- for(const x of per){const k=x.cat.trim()||NOCAT;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
+ const groups=new Map();for(const x of per){const k=catOf(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
  const gs=[...groups].map(([k,a])=>({k,a,sum:a.reduce((s,x)=>s+x.price,0)})).sort((a,b)=>b.sum-a.sum||a.k.localeCompare(b.k,"ja"));
- const max=Math.max(1,...gs.map(g=>g.sum));
- const TOP=6;
- $("rcpt").innerHTML=gs.length?gs.slice(0,TOP).map((g,i)=>`<button class="rrow" data-go="${i}"><span class="c">${esc(g.k)}</span><span class="bar"><i style="width:${g.sum/max*100}%"></i></span><span class="num">${yen(g.sum)}<span class="n">${g.a.length}件</span></span></button>`).join("")+(gs.length>TOP?`<div class="more">ほか ${gs.length-TOP} カテゴリ</div>`:""):`<div class="more" style="padding:14px 0">この期間に買ったものはありません</div>`;
+ const max=Math.max(1,...gs.map(g=>g.sum)),TOP=6;
+ $("rcpt").innerHTML=gs.length?gs.slice(0,TOP).map((g,i)=>`<div class="cell tap" role="button" tabindex="0" data-go="${i}"><div class="grow"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(g.k)}</span><span class="num"><span class="val" style="font-size:15px">${g.a.length}件</span>　${yen(g.sum)}</span></div><div class="bar"><i style="width:${g.sum/max*100}%;background:var(--green)"></i></div></div>${I.chev}</div>`).join("")+(gs.length>TOP?`<div class="cell"><span class="val" style="font-size:15px">ほか ${gs.length-TOP} カテゴリ</span></div>`:""):`<div class="cell"><span class="val">この期間に買ったものはありません</span></div>`;
  const cmp={new:(a,b)=>b.date.localeCompare(a.date),old:(a,b)=>a.date.localeCompare(b.date),priceD:(a,b)=>b.price-a.price||b.date.localeCompare(a.date)}[ui.sort];
  const cats=[...new Set(bought.map(x=>x.cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));
  $("dl_cat").innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join("");
  $("dl_maker").innerHTML=[...new Set(bought.map(x=>x.maker).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("");
  let html="";
- if(!bought.length)html=`<div class="empty">まだ購入済みのものはありません。<br>欲しいものリストで ✓（購入した）を押すと、ここに移ります。</div>`;
- else{
-  const shown=gs.map((g,i)=>({...g,i,rows:g.a.filter(matches).sort(cmp)})).filter(g=>g.rows.length);
-  if(!shown.length)html=`<div class="empty">条件に合うものがありません。</div>`;
-  else html=shown.map(g=>`<details class="grp" id="g${g.i}" open><summary class="gh"><h2>${esc(g.k)}<span class="n">${g.rows.length}件</span></h2><span class="num">${yen(g.rows.reduce((s,x)=>s+x.price,0))}</span></summary>`+
-   g.rows.map(x=>`<div class="row" data-id="${esc(x.id)}"><span class="d num">${fmtD(x.date)}</span><span class="nm">${x.maker?`<span class="mkp">${esc(x.maker)}・</span>`:""}${esc(x.name)}${x.memo?`<span class="memo">${esc(x.memo)}</span>`:""}</span><span class="price num">${yen(x.price)}</span><span class="acts"><button class="ib" data-act="ed" aria-label="編集">${ICON.ed}</button><button class="ib" data-act="back" aria-label="欲しいものリストに戻す">${ICON.back}</button><button class="ib" data-act="del" aria-label="削除">${ICON.del}</button></span></div>`).join("")+`</details>`).join("");
- }
- $("list").innerHTML=html;
+ if(!bought.length)html=`<div class="sec"><div class="list"><div class="empty">まだ購入済みのものはありません。<br>欲しいものリストで行を左へスワイプして「購入済み」を押すと、ここに移ります。</div></div></div>`;
+ else{const shown=gs.map((g,i)=>({...g,i,rows:g.a.filter(matches).sort(cmp)})).filter(g=>g.rows.length);
+  html=shown.length?shown.map(g=>{const closed=ui.closed.includes(g.k);
+   return `<div class="sec${closed?" closed":""}" id="g${g.i}"><button type="button" class="gh" data-k="${esc(g.k)}" aria-expanded="${!closed}"><b>${I.chev}${esc(g.k)}</b><span><span>${g.rows.length}件</span>　<span class="num">${yen(g.rows.reduce((s,x)=>s+x.price,0))}</span></span></button><div class="list">${g.rows.map(rowHTML).join("")}</div></div>`}).join("")
+   +`<div class="sec-f" style="margin-top:6px">行をタップで編集。左へスワイプで「戻す」「削除」。</div>`
+   :`<div class="sec"><div class="list"><div class="empty">条件に合うものがありません。</div></div></div>`}
+ $("listArea").innerHTML=html;
+ $("status").textContent=stText;
 }
 function commit(){render();persist()}
-
-/* ---- events ---- */
 const idx=id=>bought.findIndex(x=>x.id===id);
-$("rcpt").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const g=$("g"+b.dataset.go);if(g){g.open=true;g.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}});
-$("list").addEventListener("click",e=>{const mm=e.target.closest(".memo");if(mm){mm.classList.toggle("open");return}
- const b=e.target.closest("button[data-act]");if(!b)return;const i=idx(b.closest(".row").dataset.id);if(i<0)return;const x=bought[i];
- if(b.dataset.act==="ed")openForm(x);
- else if(b.dataset.act==="del"){bought.splice(i,1);commit();toast(`「${x.name}」を削除しました`,"元に戻す",()=>{bought.splice(Math.min(i,bought.length),0,x);commit()})}
- else if(b.dataset.act==="back"){bought.splice(i,1);backQ.push({pr:3,cat:x.cat,maker:x.maker,name:x.name,price:x.price,memo:x.memo});commit();toast(`「${x.name}」を欲しいものリストに戻しました`,"リストを見る",async()=>{await settle();location.href="./"})}
-});
+
+/* ---- メニュー・絞り込み ---- */
+$("nAdd").onclick=()=>openEdit(null);
+$("nMore").onclick=async e=>{const v=await menu(e.currentTarget,[{label:"スプレッドシートと同期",value:"sync",icon:"sync"},{label:"接続設定",value:"setup",icon:"gear"}]);
+ if(v==="sync"){if(!cfg.url)return setup();dirty?flush():pull()}else if(v==="setup")setup()};
+$("sortBtn").onclick=async e=>{const v=await menu(e.currentTarget,SORTS.map(([k,l])=>({label:l,value:k,checked:ui.sort===k})));if(v){ui.sort=v;saveUI();render()}};
 $("year").onchange=e=>{ui.year=e.target.value;if(!ui.year)ui.month="";saveUI();render()};
 $("month").onchange=e=>{ui.month=e.target.value;saveUI();render()};
-$("sort").onchange=e=>{ui.sort=e.target.value;saveUI();render()};
-$("q").oninput=e=>{ui.q=e.target.value;render()};
+WL.searchField($("q"),v=>{ui.q=v;render()});
+$("rcpt").addEventListener("click",e=>{const c=e.target.closest("[data-go]");if(!c)return;const g=$("g"+c.dataset.go);if(!g)return;
+ const k=g.querySelector(".gh").dataset.k;ui.closed=ui.closed.filter(x=>x!==k);saveUI();g.classList.remove("closed");g.querySelector(".gh").setAttribute("aria-expanded","true");
+ const y=g.getBoundingClientRect().top+scrollY-100;scrollTo({top:y,behavior:WL.reduced()?"auto":"smooth"})});
+$("rcpt").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset.go!=null){e.preventDefault();e.target.click()}});
+$("listArea").addEventListener("click",e=>{const h=e.target.closest(".gh");if(!h)return;const k=h.dataset.k;
+ ui.closed=ui.closed.includes(k)?ui.closed.filter(x=>x!==k):ui.closed.concat(k);saveUI();render()});
 
-let editing=null;
-function openForm(x){editing=x||null;$("ftitle").textContent=x?"記録を編集":"記録を追加";
- $("i_date").value=x?x.date.replace(/-(\d)(?!\d)/g,"-0$1"):today();$("i_price").value=x&&x.price?x.price:"";$("i_cat").value=x?x.cat:"";$("i_maker").value=x?x.maker:"";$("i_name").value=x?x.name:"";$("i_memo").value=x?x.memo:"";
- $("mask").classList.add("on");setTimeout(()=>$("i_name").focus(),30)}
-const closeForm=()=>$("mask").classList.remove("on");
-$("add").onclick=()=>openForm();$("cancel").onclick=closeForm;
-$("mask").addEventListener("click",e=>{if(e.target===$("mask"))closeForm()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeForm()});
-$("form").addEventListener("submit",e=>{e.preventDefault();
- const d={date:$("i_date").value||today(),price:+String($("i_price").value).replace(/[^\d.]/g,"")||0,cat:$("i_cat").value.trim(),maker:$("i_maker").value.trim(),name:$("i_name").value.trim(),memo:$("i_memo").value.trim()};
- if(!d.name)return;
+/* ---- 行の操作 ---- */
+swipeRows($("listArea"),{onTap:(id,act)=>{const i=idx(id);if(i<0)return;const x=bought[i];
+ if(act==="open")openEdit(x);else if(act==="back")backToList(x);else if(act==="del")removeRec(x)}});
+$("listArea").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("main")){e.preventDefault();e.target.click()}});
+function removeRec(x){const i=idx(x.id);if(i<0)return;bought.splice(i,1);commit();
+ toast(`「${x.name}」を削除しました`,"元に戻す",()=>{bought.splice(Math.min(i,bought.length),0,x);commit()})}
+function backToList(x){const i=idx(x.id);if(i<0)return;bought.splice(i,1);backQ.push({pr:3,cat:x.cat,maker:x.maker,name:x.name,price:x.price,memo:x.memo});commit();
+ toast(`「${x.name}」を欲しいものリストに戻しました`,"見る",async()=>{await settle();location.href="./"})}
+
+/* ---- 追加・編集シート ---- */
+let editing=null,eInit="";
+const eState=()=>["i_date","i_name","i_maker","i_cat","i_price","i_memo"].map(id=>$(id).value).join("\u0001");
+const eSheet=sheet($("editSheet"),{isDirty:()=>eState()!==eInit});
+const saveEnable=()=>{$("eSave").disabled=!$("i_name").value.trim()};
+for(const inp of document.querySelectorAll("#editSheet .fl input")){const c=inp.parentNode.querySelector(".clr");if(!c){inp.addEventListener("input",saveEnable);continue}
+ const s=()=>c.classList.toggle("on",!!inp.value&&document.activeElement===inp);inp.addEventListener("input",()=>{s();saveEnable()});inp.addEventListener("focus",s);inp.addEventListener("blur",()=>setTimeout(s,150));
+ c.onmousedown=e=>e.preventDefault();c.onclick=()=>{inp.value="";inp.dispatchEvent(new Event("input"));inp.focus()}}
+$("i_price").addEventListener("blur",()=>{const v=money($("i_price").value);$("i_price").value=v?yen(v):""});
+function openEdit(x){
+ editing=x;$("eTtl").textContent=x?"記録を編集":"記録を追加";
+ $("i_date").value=x?x.date.replace(/-(\d)(?!\d)/g,"-0$1"):today();$("i_name").value=x?x.name:"";$("i_maker").value=x?x.maker:"";$("i_cat").value=x?x.cat:"";$("i_price").value=x&&x.price?yen(x.price):"";$("i_memo").value=x?x.memo:"";
+ $("eExtra").hidden=!x;eInit=eState();saveEnable();eSheet.open();if(!x)setTimeout(()=>$("i_name").focus(),350);
+}
+function saveEdit(){
+ const d={date:$("i_date").value||today(),name:$("i_name").value.trim(),maker:$("i_maker").value.trim(),cat:$("i_cat").value.trim(),price:money($("i_price").value),memo:$("i_memo").value.trim()};
+ if(!d.name){$("i_name").focus();return}
  if(editing){const i=idx(editing.id);if(i>=0)bought[i]={...bought[i],...d}}else bought.push({id:uid(),...d});
- closeForm();commit()});
+ eSheet.close(true);commit();
+}
+$("eSave").onclick=saveEdit;$("eForm").onsubmit=e=>{e.preventDefault();saveEdit()};$("eCancel").onclick=()=>eSheet.close();
+$("eBack").onclick=async()=>{const x=editing;if(await eSheet.close())backToList(x)};
+$("eDel").onclick=async()=>{const x=editing;const v=await actionSheet(`「${x.name}」を削除しますか？`,[{label:"削除",value:1,destructive:true}]);if(v){eSheet.close(true);removeRec(x)}};
 
-let tt=null,tFn=null;
-function toast(m,label,fn){$("tmsg").textContent=m;$("undo").textContent=label;tFn=fn;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),5000)}
-$("undo").onclick=()=>{const f=tFn;tFn=null;$("toast").classList.remove("on");if(f)f()};
-
-$("sync").onclick=()=>{if(!cfg.url){location.href="./";return}dirty?flush():pull()};
+/* ---- 起動 ---- */
+WL.tabbar(settle);
 addEventListener("online",()=>{dirty?flush():pull()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")dirty?flush():pull();else if(dirty)flush()});
-document.querySelectorAll(".nav a:not([aria-current])").forEach(a=>a.addEventListener("click",async e=>{if(!dirty&&!saving)return;e.preventDefault();await settle();location.href=a.href}));
 addEventListener("pagehide",()=>{if(dirty)flush()});
-
-render();
-if(cfg.url){dirty?flush():pull()}else status("スプレッドシート未接続（欲しいものページの⚙から設定）");
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
+render();WL.navbar();
+if(cfg.url){dirty?flush():pull()}else status("スプレッドシートに未接続です（欲しいものタブの…メニュー「接続設定」から）");
 }
 </script>
 </body>
