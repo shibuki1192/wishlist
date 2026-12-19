@@ -212,5 +212,12 @@ function tabbar(settle){
 
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
 
-window.WL={$,esc,yen,pad,today,money,uid,store,reduced,I,navbar,searchField,toast,actionSheet,menu,sheet,swipeRows,copyText,cfg,api,errText,openSetup,tabbar};
+/* 1行入力だが長い文字は折り返して全文を見せる欄（textarea rows=1） */
+function fitLine(el){el.style.height="auto";el.style.height=el.scrollHeight+"px"}
+function oneLine(el,next){
+ el.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();next&&next.focus()}});
+ el.addEventListener("input",()=>{if(/[\r\n]/.test(el.value)){const p=el.selectionStart;el.value=el.value.replace(/[\r\n]+/g," ");el.setSelectionRange(p,p)}fitLine(el)});
+ addEventListener("resize",()=>fitLine(el));
+}
+window.WL={fitLine,oneLine,$,esc,yen,pad,today,money,uid,store,reduced,I,navbar,searchField,toast,actionSheet,menu,sheet,swipeRows,copyText,cfg,api,errText,openSetup,tabbar};
 })();

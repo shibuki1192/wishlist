@@ -58,7 +58,7 @@
   <div class="sec-h" style="padding-top:12px">優先度</div>
   <div class="seg" id="eSeg" role="radiogroup" aria-label="優先度"></div>
   <div class="sec"><div class="list">
-   <div class="fl"><label for="i_name">品名</label><input id="i_name" placeholder="必須" enterkeyhint="next"><button type="button" class="clr" aria-label="消去"></button></div>
+   <div class="fl grow"><label for="i_name">品名</label><textarea id="i_name" rows="1" placeholder="必須" enterkeyhint="next"></textarea><button type="button" class="clr" aria-label="消去"></button></div>
    <div class="fl"><label for="i_maker">メーカー</label><input id="i_maker" list="dl_maker" placeholder="任意" enterkeyhint="next"><button type="button" class="clr" aria-label="消去"></button></div>
    <div class="fl"><label for="i_cat">カテゴリ</label><input id="i_cat" list="dl_cat" placeholder="任意" enterkeyhint="next"><button type="button" class="clr" aria-label="消去"></button></div>
    <div class="fl"><label for="i_price">金額</label><input id="i_price" inputmode="numeric" placeholder="¥0" enterkeyhint="next"><button type="button" class="clr" aria-label="消去"></button></div>
@@ -300,14 +300,15 @@ function segPaint(){for(const b of $("eSeg").children)b.setAttribute("aria-check
 $("eSeg").onclick=e=>{const b=e.target.closest("button");if(b){ePr=+b.dataset.k;segPaint()}};
 $("eSeg").onkeydown=e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;e.preventDefault();ePr=Math.min(4,Math.max(1,ePr+(e.key==="ArrowRight"?1:-1)));segPaint();$("eSeg").children[ePr-1].focus()};
 const saveEnable=()=>{$("eSave").disabled=!$("i_name").value.trim()};
-for(const inp of document.querySelectorAll("#editSheet .fl input,#buySheet .fl input")){const c=inp.parentNode.querySelector(".clr");if(!c)continue;
+for(const inp of document.querySelectorAll("#editSheet .fl input,#i_name,#buySheet .fl input")){const c=inp.parentNode.querySelector(".clr");if(!c)continue;
  const s=()=>c.classList.toggle("on",!!inp.value&&document.activeElement===inp);inp.addEventListener("input",()=>{s();saveEnable()});inp.addEventListener("focus",s);inp.addEventListener("blur",()=>setTimeout(s,150));
  c.onmousedown=e=>e.preventDefault();c.onclick=()=>{inp.value="";inp.dispatchEvent(new Event("input"));inp.focus()}}
 $("i_price").addEventListener("blur",()=>{const v=money($("i_price").value);$("i_price").value=v?yen(v):""});
 $("b_price").addEventListener("blur",()=>{const v=money($("b_price").value);$("b_price").value=v?yen(v):""});
+WL.oneLine($("i_name"),$("i_maker"));
 function openEdit(x){
  editing=x;$("eTtl").textContent=x?"編集":"新規";ePr=x?x.pr:3;segPaint();
- $("i_name").value=x?x.name:"";$("i_maker").value=x?x.maker:"";$("i_cat").value=x?x.cat:(ui.cat||"");$("i_price").value=x&&x.price?yen(x.price):"";$("i_memo").value=x?x.memo:"";
+ $("i_name").value=x?x.name:"";WL.fitLine($("i_name"));$("i_maker").value=x?x.maker:"";$("i_cat").value=x?x.cat:(ui.cat||"");$("i_price").value=x&&x.price?yen(x.price):"";$("i_memo").value=x?x.memo:"";
  $("eExtra").hidden=!x;eInit=eState();saveEnable();eSheet.open();if(!x)setTimeout(()=>$("i_name").focus(),350);
 }
 function saveEdit(){

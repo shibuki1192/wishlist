@@ -190,6 +190,8 @@ body.selmode .tabbar{visibility:hidden}
 .fl textarea{height:auto;min-height:96px;padding:11px 16px 11px 0;resize:vertical;line-height:1.4}
 .fl.ta{align-items:flex-start}
 .fl.ta label{padding-top:11px}
+.fl.grow{align-items:flex-start}
+.fl.grow textarea{min-height:44px;height:44px;padding:11px 36px 11px 0;line-height:22px;resize:none;overflow:hidden;word-break:break-word}
 .fl .clr{right:0;top:22px}
 .fl input::placeholder,.fl textarea::placeholder{color:var(--label3)}
 .fl .hint{color:var(--red);font-size:13px;position:absolute;right:16px;bottom:2px}
