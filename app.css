@@ -187,6 +187,7 @@ body.selmode .tabbar{visibility:hidden}
 .fl label{flex:none;width:5.5em;font-size:17px;line-height:44px}
 .fl input,.fl textarea{flex:1;min-width:0;border:0;background:none;font-size:17px;height:44px;padding:0 36px 0 0;outline:none;-webkit-appearance:none;appearance:none}
 .fl input[type=date]{padding-right:16px;text-align:left}
+.fl input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 .fl textarea{height:auto;min-height:96px;padding:11px 16px 11px 0;resize:vertical;line-height:1.4}
 .fl.ta{align-items:flex-start}
 .fl.ta label{padding-top:11px}
