@@ -79,6 +79,14 @@ h1.large{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em;ma
 .chev{width:8px;height:13px;flex:none;color:var(--label3)}
 .bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;border-radius:3px}
+/* ヘルプボタン（？の丸）。見た目は小さく、タップ領域は44px */
+.sec-h .helpbtn{position:relative;flex:none;align-self:center;width:22px;height:22px;margin:-4px -2px -4px 0;padding:0;border:0;background:none;color:var(--tint);display:grid;place-items:center}
+.sec-h .helpbtn svg{width:22px;height:22px}
+.sec-h .helpbtn::before{content:"";position:absolute;inset:-11px}
+.sec-h .helpbtn:active{opacity:.35}
+.cell.guide{align-items:flex-start}
+.cell.guide .pill{flex:none;width:58px;justify-content:center;margin-top:1px}
+.cell.guide ul{margin:0;padding:0 0 0 1.1em;font-size:15px;line-height:1.45}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
 
 /* 行（スワイプアクション付き） */
