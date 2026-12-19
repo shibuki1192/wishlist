@@ -65,6 +65,7 @@
    <div class="fl grow"><label for="i_name">品名</label><textarea id="i_name" rows="1" placeholder="必須" enterkeyhint="next"></textarea><button type="button" class="clr" aria-label="消去"></button></div>
    <div class="fl"><label for="i_maker">メーカー</label><input id="i_maker" list="dl_maker" placeholder="任意" enterkeyhint="next"><button type="button" class="clr" aria-label="消去"></button></div>
    <div class="fl"><label for="i_cat">カテゴリ</label><input id="i_cat" list="dl_cat" placeholder="任意" enterkeyhint="next"><button type="button" class="clr" aria-label="消去"></button></div>
+   <div class="fl"><label for="i_sub">サブカテゴリ</label><input id="i_sub" list="dl_sub" placeholder="任意" enterkeyhint="next"><button type="button" class="clr" aria-label="消去"></button></div>
    <div class="fl"><label for="i_price">金額</label><input id="i_price" inputmode="numeric" placeholder="¥0" enterkeyhint="next"><button type="button" class="clr" aria-label="消去"></button></div>
   </div></div>
   <div class="sec"><div class="sec-h">メモ</div><div class="list"><div class="fl ta"><textarea id="i_memo" aria-label="メモ" placeholder="買った店、保証期限、使ってみた感想など" style="padding-left:0"></textarea></div></div></div>
@@ -72,7 +73,7 @@
    <button type="button" class="cellbtn" id="eBack">欲しいものリストに戻す</button>
    <button type="button" class="cellbtn red" id="eDel">削除</button>
   </div></div>
-  <datalist id="dl_cat"></datalist><datalist id="dl_maker"></datalist>
+  <datalist id="dl_cat"></datalist><datalist id="dl_sub"></datalist><datalist id="dl_maker"></datalist>
   <button type="submit" hidden></button>
  </form></div>
 </section>
@@ -84,7 +85,7 @@ const {$,esc,yen,pad,today,money,uid,store,I,toast,actionSheet,menu,sheet,swipeR
 const NOCAT="未分類";
 const SORTS=[["new","新しい順"],["old","古い順"],["priceD","金額が高い順"]];
 const fmtD=s=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s||"");return m?`${m[1]}/${pad(m[2])}/${pad(m[3])}`:"—"};
-const clean=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==="object").map(x=>({id:String(x.id||uid()),date:/^\d{4}-\d{1,2}-\d{1,2}$/.test(String(x.date))?String(x.date):today(),cat:String(x.cat??""),maker:String(x.maker??""),name:String(x.name??""),price:Math.max(0,+x.price||0),memo:String(x.memo??"")}));
+const clean=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==="object").map(x=>({id:String(x.id||uid()),date:/^\d{4}-\d{1,2}-\d{1,2}$/.test(String(x.date))?String(x.date):today(),cat:String(x.cat??""),maker:String(x.maker??""),name:String(x.name??""),price:Math.max(0,+x.price||0),memo:String(x.memo??""),sub:String(x.sub??"")}));
 
 let bought=clean(store.get("wl_bought",[]));
 const ui=Object.assign({year:"",month:"",sort:"new",q:"",closed:[]},store.get("wl_bui",{}));
@@ -100,7 +101,7 @@ let dirty=false,saving=false,again=false,timer=null,stText="";
 let backQ=store.get("wl_backq",[]);if(backQ.length)dirty=true;
 const status=t=>{stText=t;$("status").textContent=t};
 const cache=()=>{store.set("wl_bought",bought);store.set("wl_backq",backQ)};
-const plain=()=>bought.map(({date,cat,maker,name,price,memo})=>({date,cat,maker,name,price,memo}));
+const plain=()=>bought.map(({date,cat,sub,maker,name,price,memo})=>({date,cat,sub,maker,name,price,memo}));
 function persist(){cache();if(!cfg.url)return;dirty=true;status("未保存");clearTimeout(timer);timer=setTimeout(flush,800)}
 async function flush(){
  if(!cfg.url||!dirty)return;
@@ -127,7 +128,7 @@ const setup=()=>openSetup(j=>{bought=clean(j.bought);dirty=false;cache();store.s
 
 /* ---- 表示 ---- */
 const inPeriod=x=>{const [y,m]=x.date.split("-");return(!ui.year||y===ui.year)&&(!ui.year||!ui.month||+m===+ui.month)};
-const matches=x=>{const q=ui.q.trim().toLowerCase();return !q||(x.name+" "+x.maker+" "+x.cat+" "+x.memo).toLowerCase().includes(q)};
+const matches=x=>{const q=ui.q.trim().toLowerCase();return !q||(x.name+" "+x.maker+" "+x.cat+" "+x.sub+" "+x.memo).toLowerCase().includes(q)};
 const catOf=x=>x.cat.trim()||NOCAT;
 function rowHTML(x){
  return `<div class="li" data-id="${esc(x.id)}">
@@ -135,7 +136,7 @@ function rowHTML(x){
  <div class="main" role="button" tabindex="0" aria-label="${esc((x.maker?x.maker+" ":"")+x.name+" "+yen(x.price)+" "+fmtD(x.date))}">
   <div class="body">
    <div class="l1"><span class="ttl2">${x.maker?`<span class="mk">${esc(x.maker)}・</span>`:""}${esc(x.name)}</span><span class="price num">${yen(x.price)}</span></div>
-   <div class="l2"><span class="num">${fmtD(x.date)}</span></div>
+   <div class="l2"><span class="num">${fmtD(x.date)}</span>${x.sub?`<span>${esc(x.sub)}</span>`:""}</div>
    ${x.memo?`<div class="memo">${esc(x.memo)}</div>`:""}
   </div></div></div>`;
 }
@@ -193,12 +194,12 @@ swipeRows($("listArea"),{onTap:(id,act)=>{const i=idx(id);if(i<0)return;const x=
 $("listArea").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("main")){e.preventDefault();e.target.click()}});
 function removeRec(x){const i=idx(x.id);if(i<0)return;bought.splice(i,1);commit();
  toast(`「${x.name}」を削除しました`,"元に戻す",()=>{bought.splice(Math.min(i,bought.length),0,x);commit()})}
-function backToList(x){const i=idx(x.id);if(i<0)return;bought.splice(i,1);backQ.push({pr:3,cat:x.cat,maker:x.maker,name:x.name,price:x.price,memo:x.memo});commit();
+function backToList(x){const i=idx(x.id);if(i<0)return;bought.splice(i,1);backQ.push({pr:3,cat:x.cat,sub:x.sub,maker:x.maker,name:x.name,price:x.price,memo:x.memo});commit();
  toast(`「${x.name}」を欲しいものリストに戻しました`,"見る",async()=>{await settle();location.href="./"})}
 
 /* ---- 追加・編集シート ---- */
 let editing=null,eInit="";
-const eState=()=>["i_date","i_name","i_maker","i_cat","i_price","i_memo"].map(id=>$(id).value).join("\u0001");
+const eState=()=>["i_date","i_name","i_maker","i_cat","i_sub","i_price","i_memo"].map(id=>$(id).value).join("\u0001");
 const eSheet=sheet($("editSheet"),{isDirty:()=>eState()!==eInit});
 const saveEnable=()=>{$("eSave").disabled=!$("i_name").value.trim()};
 for(const inp of document.querySelectorAll("#editSheet .fl input,#i_name")){const c=inp.parentNode.querySelector(".clr");if(!c){inp.addEventListener("input",saveEnable);continue}
@@ -206,13 +207,16 @@ for(const inp of document.querySelectorAll("#editSheet .fl input,#i_name")){cons
  c.onmousedown=e=>e.preventDefault();c.onclick=()=>{inp.value="";inp.dispatchEvent(new Event("input"));inp.focus()}}
 $("i_price").addEventListener("blur",()=>{const v=money($("i_price").value);$("i_price").value=v?yen(v):""});
 WL.oneLine($("i_name"),$("i_maker"));
+/* サブカテゴリの候補は、入力中のカテゴリで使ったものに絞る */
+const subList=()=>{const c=$("i_cat").value.trim();$("dl_sub").innerHTML=[...new Set(bought.filter(x=>!c||x.cat===c).map(x=>x.sub).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja")).map(s=>`<option value="${esc(s)}">`).join("")};
+$("i_cat").addEventListener("input",subList);
 function openEdit(x){
  editing=x;$("eTtl").textContent=x?"記録を編集":"記録を追加";
- $("i_date").value=x?x.date.replace(/-(\d)(?!\d)/g,"-0$1"):today();$("i_name").value=x?x.name:"";WL.fitLine($("i_name"));$("i_maker").value=x?x.maker:"";$("i_cat").value=x?x.cat:"";$("i_price").value=x&&x.price?yen(x.price):"";$("i_memo").value=x?x.memo:"";
+ $("i_date").value=x?x.date.replace(/-(\d)(?!\d)/g,"-0$1"):today();$("i_name").value=x?x.name:"";WL.fitLine($("i_name"));$("i_maker").value=x?x.maker:"";$("i_cat").value=x?x.cat:"";$("i_sub").value=x?x.sub:"";subList();$("i_price").value=x&&x.price?yen(x.price):"";$("i_memo").value=x?x.memo:"";
  $("eExtra").hidden=!x;eInit=eState();saveEnable();eSheet.open();if(!x)setTimeout(()=>$("i_name").focus(),350);
 }
 function saveEdit(){
- const d={date:$("i_date").value||today(),name:$("i_name").value.trim(),maker:$("i_maker").value.trim(),cat:$("i_cat").value.trim(),price:money($("i_price").value),memo:$("i_memo").value.trim()};
+ const d={date:$("i_date").value||today(),name:$("i_name").value.trim(),maker:$("i_maker").value.trim(),cat:$("i_cat").value.trim(),sub:$("i_sub").value.trim(),price:money($("i_price").value),memo:$("i_memo").value.trim()};
  if(!d.name){$("i_name").focus();return}
  if(editing){const i=idx(editing.id);if(i>=0)bought[i]={...bought[i],...d}}else bought.push({id:uid(),...d});
  eSheet.close(true);commit();

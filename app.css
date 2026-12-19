@@ -184,7 +184,7 @@ body.selmode .tabbar{visibility:hidden}
 /* フォーム（グループ化された入力） */
 .fl{display:flex;align-items:baseline;min-height:44px;padding:0 0 0 16px;background:var(--sheet-cell);position:relative}
 .fl+.fl::before{content:"";position:absolute;top:0;right:0;left:16px;border-top:.5px solid var(--sep)}
-.fl label{flex:none;width:5.5em;font-size:17px;line-height:44px}
+.fl label{flex:none;width:6.8em;white-space:nowrap;font-size:17px;line-height:44px}
 .fl input,.fl textarea{flex:1;min-width:0;border:0;background:none;font-size:17px;height:44px;padding:0 36px 0 0;outline:none;-webkit-appearance:none;appearance:none}
 .fl input[type=date]{padding-right:16px;text-align:left}
 .fl input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}

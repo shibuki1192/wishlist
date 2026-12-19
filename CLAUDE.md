@@ -26,11 +26,12 @@ UIはすべて日本語。利用者は1人（オーナー本人）。
 ## データ形式
 
 シートの列（1行目は見出し）:
-- リスト: 優先度（最優先/高/中/低）, カテゴリ, メーカー, 品名, 金額, メモ
-- 購入済み: 購入日, カテゴリ, メーカー, 品名, 金額, メモ
+- リスト: 優先度（最優先/高/中/低）, カテゴリ, メーカー, 品名, 金額, メモ, サブカテゴリ
+- 購入済み: 購入日, カテゴリ, メーカー, 品名, 金額, メモ, サブカテゴリ
+- サブカテゴリは既存の列をずらさないよう最後（G列）に置いている
 
 API（`gas/Code.gs`）:
-- `GET ?token=…` → `{ok, items:[{pr,cat,maker,name,price,memo}], bought:[{date,cat,maker,name,price,memo}]}`
+- `GET ?token=…` → `{ok, items:[{pr,cat,sub,maker,name,price,memo}], bought:[{date,cat,sub,maker,name,price,memo}]}`
 - `POST`（Content-Type: text/plain）`{token, items?, bought?, appendBought?, appendItems?}`
   - `items` / `bought` は丸ごと書き換え、`append*` は末尾に追加（購入・リストに戻す操作）
 - `pr` は 1〜4（最優先〜低）。`date` は `yyyy-MM-dd`

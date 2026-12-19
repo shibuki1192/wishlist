@@ -56,10 +56,10 @@ function doPost(e) {
   return reply_({ ok: true, items: readItems_(), bought: readBought_() });
 }
 
-const COLS = 6;
+const COLS = 7;
 const HEADERS = {
-  'リスト': ['優先度', 'カテゴリ', 'メーカー', '品名', '金額', 'メモ'],
-  '購入済み': ['購入日', 'カテゴリ', 'メーカー', '品名', '金額', 'メモ']
+  'リスト': ['優先度', 'カテゴリ', 'メーカー', '品名', '金額', 'メモ', 'サブカテゴリ'],
+  '購入済み': ['購入日', 'カテゴリ', 'メーカー', '品名', '金額', 'メモ', 'サブカテゴリ']
 };
 
 function sheet_(name) {
@@ -85,7 +85,7 @@ const money_ = v => Math.max(0, Number(String(v).replace(/[^\d.]/g, '')) || 0);
 function readItems_() {
   return rows_(LIST_SHEET).map(r => {
     const p = PRIORITIES.indexOf(String(r[0]).trim());
-    return { pr: p >= 0 ? p + 1 : 3, cat: String(r[1]), maker: String(r[2]), name: String(r[3]), price: money_(r[4]), memo: String(r[5]) };
+    return { pr: p >= 0 ? p + 1 : 3, cat: String(r[1]), maker: String(r[2]), name: String(r[3]), price: money_(r[4]), memo: String(r[5]), sub: String(r[6]) };
   });
 }
 
@@ -95,7 +95,7 @@ function readBought_() {
     let d = r[0];
     if (d instanceof Date) d = Utilities.formatDate(d, tz, 'yyyy-MM-dd');
     else d = String(d).replace(/\//g, '-');
-    return { date: d, cat: String(r[1]), maker: String(r[2]), name: String(r[3]), price: money_(r[4]), memo: String(r[5]) };
+    return { date: d, cat: String(r[1]), maker: String(r[2]), name: String(r[3]), price: money_(r[4]), memo: String(r[5]), sub: String(r[6]) };
   });
 }
 
@@ -106,13 +106,13 @@ function safeText_(v, max) {
 }
 
 function itemRow_(x) {
-  return [PRIORITIES[(Number(x.pr) || 3) - 1] || '中', safeText_(x.cat), safeText_(x.maker), safeText_(x.name), Math.max(0, Number(x.price) || 0), safeText_(x.memo, 2000)];
+  return [PRIORITIES[(Number(x.pr) || 3) - 1] || '中', safeText_(x.cat), safeText_(x.maker), safeText_(x.name), Math.max(0, Number(x.price) || 0), safeText_(x.memo, 2000), safeText_(x.sub)];
 }
 
 function boughtRow_(x) {
   const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(x.date || ''));
   const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date();
-  return [d, safeText_(x.cat), safeText_(x.maker), safeText_(x.name), Math.max(0, Number(x.price) || 0), safeText_(x.memo, 2000)];
+  return [d, safeText_(x.cat), safeText_(x.maker), safeText_(x.name), Math.max(0, Number(x.price) || 0), safeText_(x.memo, 2000), safeText_(x.sub)];
 }
 
 function writeRows_(name, rows) {
